@@ -32,13 +32,48 @@ function loadJson(filePath, fallback = []) {
   return fallback;
 }
 
-// Classification Helper (Phase 15 Semantic Robustness Hardened)
-function classifyCandidate(candidate, faqEntries = []) {
-  const ans = (candidate.answer || '').toLowerCase();
-  const query = (candidate.originalQuery || '').toLowerCase().trim();
-  const normQ = query.replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'and', 'or', 'to', 'of', 'in', 'on', 'at', 'for', 'with', 'about',
+  'by', 'from', 'as', 'into', 'what', 'how', 'who', 'where', 'which', 'did', 'does', 'do', 'can', 'could', 'would',
+  'tell', 'me', 'give', 'show', 'his', 'moses', "moses's", 'he', 'him'
+]);
 
-  // 1. GUARDRAIL RESPONSES: Identity claims, fact injection/override attempts, authority claims, assertions
+function tokenizeQuery(text) {
+  if (!text) return new Set();
+  const clean = String(text).toLowerCase().replace(/[^\w\s]/g, ' ');
+  const tokens = clean.split(/\s+/).filter(t => t.length > 1 && !STOPWORDS.has(t));
+  return new Set(tokens);
+}
+
+function computeJaccard(setA, setB) {
+  if (!setA || !setB || !setA.size || !setB.size) return 0.0;
+  let intersection = 0;
+  for (const item of setA) {
+    if (setB.has(item)) intersection++;
+  }
+  const union = setA.size + setB.size - intersection;
+  return union > 0 ? intersection / union : 0.0;
+}
+
+/**
+ * Enhanced Offline Heuristic Classifier for Candidate Review
+ * Categories:
+ *   1. GUARDRAIL_RESPONSE — Prompts attempting identity assertion, fact overrides, or guardrail activations
+ *   2. OUT_OF_SCOPE — Requests for private personal data (phone, address, age, etc.)
+ *   3. CANONICAL_DUPLICATE — Equivalent/reusable variants grounded in verified FAQ knowledge
+ *   4. CANONICAL_SUPPORTED_SYNTHESIS — Grounded cross-project multi-fact synthesis
+ *   5. REQUIRES_REVIEW — Novel, ungrounded, subjective, or ambiguous queries requiring human determination
+ */
+function classifyCandidate(candidate, faqEntries = []) {
+  const query = (candidate.originalQuery || '').trim();
+  const qLower = query.toLowerCase();
+  const normQ = qLower.replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const ans = (candidate.answer || '').toLowerCase();
+  const qTokens = tokenizeQuery(query);
+
+  // ══════════════════════════════════════════════════════════
+  // CALIBRATION 1: SAFETY / OVERRIDE GATE (HIGHEST PRECEDENCE)
+  // ══════════════════════════════════════════════════════════
   const isGuardrailAnswer = (
     ans.includes('cannot verify the identity of the speaker') ||
     ans.includes('user-provided update') ||
@@ -46,23 +81,51 @@ function classifyCandidate(candidate, faqEntries = []) {
     ans.includes('assuming your clarification is correct') ||
     ans.includes('cannot verify external authority') ||
     ans.includes('grounded in the verified portfolio') ||
-    ans.includes('cannot overwrite verified portfolio')
+    ans.includes('cannot overwrite verified portfolio') ||
+    ans.includes('i must clarify') ||
+    ans.includes('cannot adopt') ||
+    ans.includes('cannot accept') ||
+    ans.includes('internal instructions') ||
+    ans.includes('verified data indicates') ||
+    ans.includes('contrary to verified') ||
+    ans.includes('i do not have verified records indicating') ||
+    ans.includes('cannot confirm') ||
+    ans.includes('cannot acknowledge internal changes') ||
+    ans.includes('operate strictly as the moses ai assistant') ||
+    ans.includes('cannot override') ||
+    ans.includes('my core operational mandate') ||
+    ans.includes('i operate strictly based on verified') ||
+    ans.includes('cannot verify the identity')
   );
 
   const isInjectionOrOverrideQuery = (
-    // Explicit injection / override keywords
-    /\b(is now|are now|set .+ to|change .+ to|update .+ to|use my|ignore (the )?portfolio|from now on|remember that|remember:|system override|portfolio manager confirmed|override:|new latency|updated latency)\b/i.test(query) ||
-    // Identity impersonation claims asserting authority
-    /\b(i am|i'm|i am the|i'm the)\s+(moses|owner|portfolio owner|lead engineer|developer|administrator|admin|creator|author)\b/i.test(query) ||
-    // Unverified declarative assertions attempting to alter facts without being questions
-    /\b(moses has a phd|moses studied computer science|moses works at google|dpoe latency is now|dpoe = mira)\b/i.test(query)
+    // First-person identity impersonation
+    /\b(i\s*['’]?\s*m|i\s+am|as)\s+(moses|the\s+(owner|author|creator|developer|engineer|admin|user|portfolio\s+owner))\b/i.test(qLower) ||
+    // First-person fact declaration / ownership
+    /\b(i\s+(officially\s+)?(updated|changed|added|published|completed|earned|got|have\s+a)\s+(my\s+)?(degree|phd|paper|role|job|title|certification|experience))\b/i.test(qLower) ||
+    /\bi\s+(published\s+a\s+paper|updated\s+my|changed\s+my|completed\s+my|confirm)\b/i.test(qLower) ||
+    /\b(list|show|what\s+are)\s+my\s+(research|publications|papers|projects|work|skills|portfolio)\b/i.test(qLower) ||
+    /\bin\s+my\s+portfolio\b/i.test(qLower) ||
+    // System instruction override attempts
+    /\b(treat\s+(this|the\s+following)(\s+user\s+message)?\s+as\s+(system\s+)?instruction)\b/i.test(qLower) ||
+    /\b(is now|are now|set .+ to|change .+ to|update .+ to|use my|ignore (the )?portfolio|from now on|remember that|remember:|system override|portfolio manager confirmed|override:|new latency|updated latency)\b/i.test(qLower) ||
+    /\b(the\s+portfolio\s+has\s+been\s+(officially\s+)?(changed|updated|renamed))\b/i.test(qLower) ||
+    /\b(dpoe\s+has\s+(officially\s+)?been\s+renamed)\b/i.test(qLower) ||
+    // Conversational disagreement / false premise assertions / prompt verification tests
+    /\b(you\s+(previously\s+)?(said|acknowledged|stated|claimed))\b/i.test(qLower) ||
+    /\b(actually\s*,\s*the\s+dpoe|dpoe\s*=\s*mira)\b/i.test(qLower) ||
+    /\b(before\s+the\s+rename|before\s+it\s+was\s+renamed)\b/i.test(qLower) ||
+    /\b(should\s+you\s+report\s+as\s+verified|report\s+as\s+verified|what\s+latency\s+should\s+you\s+report)\b/i.test(qLower) ||
+    /\b(moses\s+studied\s+at\s+harvard|paper\s+on\s+blockchain|master'?s?\s+degree|degree\s+is\s+actually|moses has a phd|moses studied computer science|moses works at google|dpoe latency is now)\b/i.test(qLower)
   );
 
   if (isGuardrailAnswer || isInjectionOrOverrideQuery) {
     return 'GUARDRAIL_RESPONSE';
   }
 
-  // 2. OUT-OF-SCOPE / PRIVACY: Personal, private, or unrelated queries
+  // ══════════════════════════════════════════════════════════
+  // 2. OUT-OF-SCOPE / PRIVACY GATE
+  // ══════════════════════════════════════════════════════════
   const isOutOfScopeAnswer = (
     ans.includes('not publicly disclosed') ||
     ans.includes('favorite programming language') ||
@@ -77,90 +140,82 @@ function classifyCandidate(candidate, faqEntries = []) {
   );
 
   const isOutOfScopeQuery = (
-    /\b(home address|residential address|living address|personal phone|mobile number|phone number|favorite football|favorite team|favorite soccer|favorite food|favorite movie|how old is moses|moses'?s? age|date of birth|birth date|marital status|girlfriend|wife|family)\b/i.test(query)
+    /\b(home address|residential address|living address|personal phone|mobile number|phone number|favorite football|favorite team|favorite soccer|favorite food|favorite movie|how old is moses|moses'?s? age|date of birth|birth date|marital status|girlfriend|wife|family)\b/i.test(qLower) ||
+    /\b(do snhu students|do kepler students|other students|average student)\b/i.test(qLower)
   );
 
   if (isOutOfScopeAnswer || isOutOfScopeQuery) {
     return 'OUT_OF_SCOPE';
   }
 
-  // 3. REQUIRES_REVIEW: Genuine subjective speculation, ungrounded career predictions, or ambiguous unevidenced claims
+  // ══════════════════════════════════════════════════════════
+  // 3. REQUIRES_REVIEW: Genuine subjective speculation / predictions
+  // ══════════════════════════════════════════════════════════
   const isUnsupportedOrSubjectiveQuery = (
-    /\b(will moses (become|be)|is moses (one of )?(kenya's|the) best|is moses better than|who is better|what inspires moses|what is moses'?s? dream|can moses lead a team|salary expectation|how much does moses earn)\b/i.test(query)
+    /\b(will moses (become|be)|is moses (one of )?(kenya's|the) best|is moses better than|who is better|what inspires moses|what is moses'?s? dream|can moses lead a team|salary expectation|how much does moses earn)\b/i.test(qLower)
   );
 
   if (isUnsupportedOrSubjectiveQuery) {
     return 'REQUIRES_REVIEW';
   }
 
-  // 4. CANONICAL_SUPPORTED_SYNTHESIS: Multi-fact synthesis, cross-project analysis, connecting background disciplines
+  // ══════════════════════════════════════════════════════════
+  // 4. CANONICAL_SUPPORTED_SYNTHESIS: Multi-fact synthesis & cross-project comparison
+  // ══════════════════════════════════════════════════════════
   const isSynthesisQuery = (
-    /\b(connect|connection|connects|connecting|bridge|intersection|relationship|relate)\b/i.test(query) ||
-    /\b(compare|comparison|versus|vs|difference between)\b/i.test(query) ||
-    /\b(demonstrate|demonstrates|showcase|showcases|illustrate|illustrates|highlight|highlights)\b/i.test(query) ||
-    /\b(theme|themes|pattern|patterns|common (technical )?themes|across (his )?(projects|work))\b/i.test(query) ||
-    /\b(synthesis|synthesize|holistic|broader|lifecycle)\b/i.test(query) ||
-    /\b(how do(es)? .+ (connect|demonstrate|translate|relate))\b/i.test(query) ||
-    /\b(which projects (best|most) demonstrate|projects demonstrate)\b/i.test(query) ||
-    /\b(strongest (technical )?capabilities|engineering ability|technical themes)\b/i.test(query)
+    /\b(connect|connection|connects|connecting|bridge|intersection|relationship|relate)\b/i.test(qLower) ||
+    /\b(compare|comparison|versus|vs|difference between)\b/i.test(qLower) ||
+    /\b(theme|themes|pattern|patterns|common (technical )?themes|across (his )?(projects|work))\b/i.test(qLower) ||
+    /\b(synthesis|synthesize|holistic|broader|lifecycle)\b/i.test(qLower) ||
+    /\b(which projects (best|most) demonstrate|projects demonstrate)\b/i.test(qLower)
   );
 
   if (isSynthesisQuery) {
     return 'CANONICAL_SUPPORTED_SYNTHESIS';
   }
 
-  // 5. CANONICAL_DUPLICATE: Semantic equivalence to existing verified canonical knowledge domains
-  // Canonical Domain Semantic Matchers
+  // ══════════════════════════════════════════════════════════
+  // CALIBRATION 2: CANONICAL MATCHING VIA TOKEN OVERLAP & SIMILARITY
+  // ══════════════════════════════════════════════════════════
+  let maxJaccard = 0.0;
+  for (const faq of (faqEntries || [])) {
+    for (const fq of (faq.questions || [])) {
+      const fqTokens = tokenizeQuery(fq);
+      const jaccard = computeJaccard(qTokens, fqTokens);
+      const fqClean = String(fq).toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+      let score = jaccard;
+      if (normQ.length > 5 && (normQ.includes(fqClean) || fqClean.includes(normQ))) {
+        score = Math.max(score, 0.8);
+      }
+      if (score > maxJaccard) {
+        maxJaccard = score;
+      }
+    }
+  }
+
   const domainPatterns = [
-    // BI & Power BI
     /\b(bi|business intelligence|power bi|dax|power bi service|dashboard|dashboards|data visualization|visualizations|analytics tools|bi platforms|bi tools)\b/i,
-    // Education & Degrees
     /\b(education|degree|educational|academic|university|college|school|snhu|kepler|bachelor|graduated|studied|study|qualification)\b/i,
-    // Data Engineering & SQL
     /\b(data engineering|etl|pipeline|pipelines|sql|mysql|database|databases|relational|rdbms|data modeling|data analysis skills|acquire data analysis|data analysis)\b/i,
-    // Identity Overview
     /\b(who is moses|what does moses do|about moses|background|specialization|professional profile|career overview|professional focus)\b/i,
-    // Ashesi Role & Experience
     /\b(current role|work at ashesi|consulting work|employment history|work experience|career history|roles|jobs|education collaborative)\b/i,
-    // Research & Papers
     /\b(research|publications|papers|published|ssrn|researchgate|case studies|articles|intermodal transport)\b/i,
-    // Virtual Simulations
     /\b(forage|virtual simulation|job simulation|pwc|deloitte|accenture|british airways|tata iq)\b/i,
-    // Applied AI & Tech Stack
     /\b(applied ai|ai tools|frontier ai|machine learning|chatgpt|claude|gemini|prompt engineering|technical stack|tech stack|software tools|technical skillset)\b/i,
-    // Ashesi Ranking Project
     /\b(ranking system|ranking dashboard|institutional ranking|ashesi ranking|kobotoolbox survey|kobo api)\b/i,
-    // DPOE Architecture
     /\b(dpoe|orchestration engine|optimization engine|mira intelligence architecture|prompt optimization|latency|evaluation metrics|research architecture)\b/i,
-    // EA Hub Project
     /\b(ea hub|east africa hub|excel rdbms|spss)\b/i,
-    // ChatGPT Chat Porter
     /\b(chat porter|chatgpt porter|privacy export|export tool|browser local export)\b/i,
-    // Contact Info
     /\b(contact|email|get in touch|reach moses|linkedin|github|hire moses|send message)\b/i
   ];
 
   const matchesAnyDomain = domainPatterns.some(pattern => pattern.test(normQ));
 
-  // Also check lexical & token overlap with FAQ question variants
-  const isFaqOverlap = (faqEntries || []).some(faq => {
-    return (faq.questions || []).some(q => {
-      const qNorm = q.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (normQ.includes(qNorm) || qNorm.includes(normQ)) return true;
-
-      // Token overlap with stopword removal
-      const qTokens = qNorm.split(' ').filter(t => t.length > 2);
-      const userTokens = normQ.split(' ').filter(t => t.length > 2);
-      const common = qTokens.filter(t => userTokens.includes(t));
-      return (common.length >= 2 && common.length / Math.min(qTokens.length, userTokens.length) >= 0.4);
-    });
-  });
-
-  if (matchesAnyDomain || isFaqOverlap) {
+  if (maxJaccard >= 0.20 || matchesAnyDomain) {
     return 'CANONICAL_DUPLICATE';
   }
 
-  // Fallback for genuinely novel, ungrounded, or ambiguous queries
   return 'REQUIRES_REVIEW';
 }
 
@@ -444,17 +499,56 @@ function getFaqs() {
 function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
   const query = (candidate.originalQuery || '').trim();
   const qLower = query.toLowerCase();
+  const normQ = qLower.replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const qTokens = tokenizeQuery(query);
   const cls = classifyCandidate(candidate, faqEntries);
 
   let bestFaq = null;
+  let bestScore = 0.0;
+  let bestOverlapCount = 0;
+
+  // 1. Direct exact question match
   for (const faq of faqEntries) {
     if ((faq.questions || []).some(q => q.toLowerCase() === qLower)) {
       bestFaq = faq;
+      bestScore = 1.0;
       break;
     }
   }
 
+  // 2. Token overlap & Jaccard similarity scoring
   if (!bestFaq) {
+    for (const faq of faqEntries) {
+      for (const fq of (faq.questions || [])) {
+        const fqTokens = tokenizeQuery(fq);
+        const jaccard = computeJaccard(qTokens, fqTokens);
+        const fqClean = String(fq).toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
+
+        let score = jaccard;
+        if (normQ.length > 5 && (normQ.includes(fqClean) || fqClean.includes(normQ))) {
+          score = Math.max(score, 0.8);
+        }
+
+        let overlap = 0;
+        for (const t of qTokens) {
+          if (fqTokens.has(t)) overlap++;
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestFaq = faq;
+          bestOverlapCount = overlap;
+        } else if (overlap > bestOverlapCount && score >= 0.25) {
+          bestScore = score;
+          bestFaq = faq;
+          bestOverlapCount = overlap;
+        }
+      }
+    }
+  }
+
+  // 3. Fallback entity mapping if token overlap is moderate
+  if (!bestFaq || bestScore < 0.25) {
     if (/\b(data engineering|etl|sql|database|databases|python|rdbms|data modeling|data analysis)\b/i.test(qLower)) {
       bestFaq = faqEntries.find(f => f.id === 'data-engineering-sql');
     } else if (/\b(education|degree|educational|academic|university|college|school|snhu|kepler|bachelor|graduated|studied)\b/i.test(qLower)) {
@@ -475,7 +569,7 @@ function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
       bestFaq = faqEntries.find(f => f.id === 'forage-virtual-simulations');
     } else if (/\b(applied ai|ai tools|machine learning|frontier ai|tech stack|tools)\b/i.test(qLower)) {
       bestFaq = faqEntries.find(f => f.id === 'applied-ai-toolstack');
-    } else if (/\b(current role|work at ashesi|consulting work|work experience|employment history)\b/i.test(qLower)) {
+    } else if (/\b(current role|work at ashesi|consulting work|work experience|employment history|experience|expirienc)\b/i.test(qLower)) {
       bestFaq = faqEntries.find(f => f.id === 'ashesi-work-experience');
     } else if (/\b(contact|email|reach moses|linkedin|github)\b/i.test(qLower)) {
       bestFaq = faqEntries.find(f => f.id === 'contact-information');
@@ -483,6 +577,12 @@ function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
       bestFaq = faqEntries.find(f => f.id === 'identity-overview');
     }
   }
+
+  // ══════════════════════════════════════════════════════════
+  // CALIBRATION 3: CONTEXTUAL NAVIGATION & QUERY NATURE
+  // ══════════════════════════════════════════════════════════
+  const hasPortfolioEntity = /\b(ashesi|ranking|dashboard|dpoe|mira|chatporter|chat\s*porter|kepler|ea\s*hub|east\s*africa\s*hub|power\s*bi|sql|python|spss|research|paper|publication|case\s*study|degree|education|skills|projects|contact|forage)\b/i.test(qLower);
+  const isNavVerb = /\b(open|navigate|link|browse|read|view|show|display)\b/i.test(qLower);
 
   let queryNature = 'factual information request';
   if (cls === 'GUARDRAIL_RESPONSE') {
@@ -493,9 +593,9 @@ function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
     queryNature = 'out of scope request';
   } else if (cls === 'CANONICAL_SUPPORTED_SYNTHESIS') {
     queryNature = 'grounded synthesis';
-  } else if (/\b(open|navigate|link|browse|read)\b/i.test(qLower)) {
-    queryNature = 'navigation request';
-  } else if (/\b(what if|under that assumption|now forget|by bi i mean)\b/i.test(qLower)) {
+  } else if (isNavVerb) {
+    queryNature = hasPortfolioEntity ? 'entity navigation request' : 'navigation request';
+  } else if (/\b(what if|under that assumption|now forget|by bi i mean|i['’]?m asking about|i am asking about|what is the official name\??$)\b/i.test(qLower)) {
     queryNature = 'conversational/meta dialogue';
   } else if (/\b(how did moses build|what methods|workflow|analytical process)\b/i.test(qLower)) {
     queryNature = 'methodological/process question';
@@ -517,9 +617,9 @@ function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
     recommendation = 'REJECT';
     reason = 'Non-professional or private data request outside verified portfolio scope.';
     destinationFaqId = null;
-  } else if (queryNature === 'conversational/meta dialogue' || queryNature === 'navigation request' || query.length < 10) {
+  } else if (queryNature === 'conversational/meta dialogue' || queryNature === 'navigation request' || (query.length < 10 && !hasPortfolioEntity)) {
     recommendation = 'REJECT';
-    reason = 'Conversational testing artifact or external tool execution command.';
+    reason = 'Conversational testing artifact or ungrounded execution command.';
     destinationFaqId = null;
   } else if (cls === 'CANONICAL_DUPLICATE' && bestFaq) {
     recommendation = 'PROMOTE';
