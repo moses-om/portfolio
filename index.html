@@ -7,7 +7,7 @@
   <meta name="description"
     content="Moses Omondi — BI Developer focused on analytics engineering, Power BI, SQL, and data pipelines. Nairobi, Kenya.">
   <title>Moses Omondi — BI Developer | Analytics Engineering</title>
-  <link rel="canonical" href="https://moses-om.github.io/portfolio-dev/">
+  <link rel="canonical" href="https://moses-om.github.io/portfolio/">
   <meta name="theme-color" content="#FAF7F2">
   <link rel="manifest" href="site.webmanifest">
 
@@ -22,8 +22,8 @@
       "alternateName": "Moses Otieno Omondi",
       "jobTitle": "BI Developer | Analytics Engineering",
       "description": "BI Developer focused on analytics engineering, Power BI, and data pipelines in Nairobi, Kenya.",
-      "url": "https://moses-om.github.io/portfolio-dev/",
-      "image": "https://moses-om.github.io/portfolio-dev/og-image.png",
+      "url": "https://moses-om.github.io/portfolio/",
+      "image": "https://moses-om.github.io/portfolio/og-image.png",
       "email": "mosesomondi.om@gmail.com",
       "address": {
         "@type": "PostalAddress",
@@ -60,22 +60,22 @@
 
   <!-- Open Graph / LinkedIn Social Share Metadata -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://moses-om.github.io/portfolio-dev/">
+  <meta property="og:url" content="https://moses-om.github.io/portfolio/">
   <meta property="og:title" content="Moses Omondi — BI Developer | Analytics Engineering">
   <meta property="og:description"
     content="Moses Omondi — BI Developer focused on analytics engineering, Power BI, SQL, and data pipelines. Nairobi, Kenya.">
-  <meta property="og:image" content="https://moses-om.github.io/portfolio-dev/og-image.png">
+  <meta property="og:image" content="https://moses-om.github.io/portfolio/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="627">
   <meta property="og:image:type" content="image/png">
 
   <!-- Twitter Meta Tags -->
   <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://moses-om.github.io/portfolio-dev/">
+  <meta property="twitter:url" content="https://moses-om.github.io/portfolio/">
   <meta property="twitter:title" content="Moses Omondi — BI Developer | Analytics Engineering">
   <meta property="twitter:description"
     content="Moses Omondi — BI Developer focused on analytics engineering, Power BI, SQL, and data pipelines. Nairobi, Kenya.">
-  <meta property="twitter:image" content="https://moses-om.github.io/portfolio-dev/og-image.png">
+  <meta property="twitter:image" content="https://moses-om.github.io/portfolio/og-image.png">
 
   <!--
   ══════════════════════════════════════════════════════════
@@ -363,11 +363,11 @@
 
     .hero-name {
       font-family: var(--font-display);
-      font-size: clamp(4rem, 6.8vw, 6.1rem);
+      font-size: clamp(3.8rem, 6.5vw, 5.8rem);
       font-weight: 700;
       letter-spacing: -0.015em;
-      line-height: 0.96;
-      margin-bottom: 2.8rem;
+      line-height: 0.98;
+      margin-bottom: 2.4rem;
       color: var(--text-primary);
       opacity: 0;
       transform: translateY(24px);
@@ -387,7 +387,7 @@
       font-size: 1.1rem;
       font-weight: 300;
       color: var(--text-secondary);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.6rem;
       letter-spacing: 0.02em;
       opacity: 0;
       transform: translateY(18px);
@@ -410,7 +410,7 @@
       font-family: 'DM Mono', monospace;
       font-size: 0.78rem;
       color: var(--text-muted);
-      margin-bottom: clamp(3.5rem, 5vw, 4.5rem);
+      margin-bottom: clamp(2rem, 3.5vw, 2.75rem);
       opacity: 0;
       transform: translateY(16px);
       animation: heroFadeUp 0.7s 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -421,7 +421,7 @@
       line-height: 1.55;
       color: var(--text-secondary);
       max-width: 500px;
-      margin: 0.65rem 0 1.45rem;
+      margin: 0.45rem 0 1.25rem;
       opacity: 0;
       transform: translateY(16px);
       animation: heroFadeUp 0.7s 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -432,7 +432,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 1.55rem;
+      margin-top: 1.15rem;
       opacity: 0;
       transform: translateY(16px);
       animation: heroFadeUp 0.7s 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -4127,25 +4127,6 @@
       height: 100%;
     }
 
-    @keyframes researchHeroDrift {
-      0% {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-      50% {
-        transform: translate3d(0, -7px, 0) scale(1.025);
-      }
-      100% {
-        transform: translate3d(0, -3px, 0) scale(1.015);
-      }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .research-hero-illustration svg {
-        transform-origin: center;
-        animation: researchHeroDrift 4.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-      }
-    }
-
     .research-hero-gradient {
       display: none !important;
     }
@@ -5879,6 +5860,28 @@
       font-weight: 500;
     }
 
+    .contact-availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.85rem;
+      margin-bottom: 1.25rem;
+      border-radius: 3px;
+      background: rgba(107, 26, 42, 0.06);
+      border: 1px solid rgba(107, 26, 42, 0.16);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .contact-availability-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
     .contact-email-wrap {
       display: flex;
       align-items: stretch;
@@ -7425,9 +7428,10 @@
           Moses<br>
           <span class="line2">Omondi</span>
         </h1>
-        <p class="hero-title"><strong>Business Intelligence · Analytics Engineering · Applied AI</strong></p>
-        <p class="hero-pitch">Turning fragmented operational data into decision-ready dashboards and practical AI
-          systems.</p>
+        <p class="hero-title"><strong>Power BI · SQL · Data Modeling</strong></p>
+        <p class="hero-title hero-title-2">Data Pipelines · Operations & Research Analytics</p>
+        <p class="hero-pitch">Designing governed Power BI &amp; ETL systems alongside deterministic, zero-cost AI
+          workflows.</p>
         <div class="hero-location">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
@@ -7446,7 +7450,7 @@
             &amp; Data Roles ↗</button>
           <button type="button" class="hero-fasttrack-btn"
             onclick="event.stopPropagation(); if(window.openMiraWithQuery) window.openMiraWithQuery('Which projects best demonstrate Moses\'s technical and engineering skills?');">Applied
-            AI Systems ↗</button>
+            AI / Systems ↗</button>
         </div>
       </div>
 
@@ -7540,7 +7544,7 @@
           MOST VALUABLE DATA IS THAT WHICH TRANSLATES INTO STRATEGIC INTELLIGENCE. THAT'S EXACTLY WHAT I DO.</span>
       </h2>
       <p class="section-subtitle reveal reveal-delay-1" style="max-width: 900px;">
-        Management graduate. Data professional. Quantitative thinker. Research analyst.<br>
+        Business Management graduate. Data professional. Quantitative thinker. Research analyst.<br>
         <span>Building world-class systems that meet executive needs.</span>
       </p>
 
@@ -7569,8 +7573,8 @@
         </div>
         <div class="about-content reveal reveal-delay-1">
           <p class="about-bio">
-            I'm a <strong>data intelligence professional</strong> based in Nairobi, Kenya, with a             <strong>US-accredited
-              Bachelor of Arts in Management degree</strong> with a concentration in Logistics &amp; Operations from Southern New Hampshire University. I have extensive experience in
+            I'm a <strong>data intelligence professional</strong> based in Nairobi, Kenya, with a <strong>US-accredited
+              Business Management degree</strong> from Southern New Hampshire University. I have extensive experience in
             <strong>BI Development</strong> and <strong>Applied Research Analytics</strong>. This path began as a
             passion
             I built over the years for research and literary works, which expanded into contributing to projects and
@@ -7609,7 +7613,7 @@
                 <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                 <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5" />
               </svg>
-              <span>SNHU BA in Management — Logistics &amp; Operations (USA)</span>
+              <span>SNHU Business Management Degree (USA)</span>
             </div>
             <div class="highlight-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -9097,7 +9101,7 @@
     <section id="experience">
       <div class="section-eyebrow">Career &amp; Credentials</div>
       <h2 class="section-title reveal">Experience &amp; Education</h2>
-      <p class="section-subtitle reveal reveal-delay-1 experience-subtitle">My background in Management &amp;
+      <p class="section-subtitle reveal reveal-delay-1 experience-subtitle">My background in Business Management &amp;
         Research has cemented my systems thinking approach, central in informing my ability<br
           class="desktop-only-break"> to translate organisational strategy into dynamic data systems that scale and
         drive operational impact.</p>
@@ -9111,7 +9115,7 @@
           <!-- Role 1: Ashesi University -->
           <div class="timeline-item reveal">
             <div class="timeline-date">Jul 2025 — Present</div>
-            <div class="timeline-role">Business Intelligence Consultant | Power BI Developer</div>
+            <div class="timeline-role">Power BI Developer &amp; Business Intelligence Consultant</div>
             <div class="timeline-org">Ashesi University · Berekuso, Ghana (Remote)</div>
             <div class="timeline-lead">Architected an automated KoboToolbox-to-Power BI analytics pipeline that reduced
               reporting turnaround by approximately 90%:</div>
@@ -9210,7 +9214,7 @@
           <!-- Degree: SNHU BA -->
           <div class="timeline-item reveal">
             <div class="timeline-date">2021 — 2023</div>
-            <div class="timeline-role">Bachelor of Arts Management (Logistics &amp; Operations)</div>
+            <div class="timeline-role">Bachelor of Arts — Business Management Degree (Logistics &amp; Operations)</div>
             <div class="timeline-org">Southern New Hampshire University · Manchester, NH, USA (via Kepler, Kigali)</div>
             <ul class="timeline-points">
               <li class="no-bullet"><strong>Core Coursework:</strong> Organizational Leadership, Strategic Management,
@@ -9479,6 +9483,10 @@
         collaborations, and data engineering opportunities.</p>
       <div class="contact-inner">
         <div class="contact-info reveal">
+          <div class="contact-availability">
+            <span class="contact-availability-dot" aria-hidden="true"></span>
+            <span>Open to Remote / Global Roles · Nairobi, Kenya (EAT / UTC+3)</span>
+          </div>
           <p class="contact-text">Whether you need a BI dashboard built from scratch, a data engineering pipeline, or a
             strategic analytics partner — I'm available for projects and full-time remote positions. Based in Nairobi,
             working globally.</p>
@@ -9849,31 +9857,12 @@
     ════════════════════════════════════════════ */
     let progressTicking = false;
     const progressBarEl = document.getElementById('progress-bar');
-    function updateScrollDock() {
-      const header = document.getElementById('siteHeader');
-      const hero = document.getElementById('hero');
-      const homeView = document.getElementById('homeView');
-      if (!header || !hero || !homeView) return;
-
-      const isHomeViewActive = !homeView.classList.contains('is-hidden')
-        && !document.body.classList.contains('is-project-active')
-        && !document.querySelector('#projectView.active, #researchView.active, #allProjectsView.active, #allResearchView.active');
-      const scrollY = window.scrollY || window.pageYOffset || 0;
-      const shouldDock = isHomeViewActive && scrollY > 80;
-
-      header.classList.toggle('is-scrolled', scrollY > 20);
-      header.classList.toggle('is-docked', shouldDock);
-      hero.classList.toggle('hero-docked', shouldDock);
-    }
-
-    updateScrollDock();
     window.addEventListener('scroll', () => {
       if (!progressTicking) {
         requestAnimationFrame(() => {
           const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
           const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
           if (progressBarEl) progressBarEl.style.transform = `scaleX(${progress})`;
-          updateScrollDock();
           progressTicking = false;
         });
         progressTicking = true;
@@ -10168,7 +10157,7 @@
     const projects = {
       ashesi: {
         type: 'Business Intelligence · Consulting Engagement',
-        role: 'Business Intelligence Consultant | Power BI Developer',
+        role: 'Power BI Developer & Business Intelligence Consultant',
         title: 'Ashesi University Benchmarking System',
         bg: 'linear-gradient(135deg, #581321 0%, #20070D 50%, #060608 100%)',
         label: 'Power BI · Automated ETL Pipeline · KoboToolbox REST API · Live Client Deployment',
@@ -10207,7 +10196,7 @@
           'kobo1.webp',
           'kobo2.webp',
           'koboimage3.webp',
-          'https://github.com/moses-om/portfolio-dev/releases/download/v1.0-media/ashesi-demo.mp4'
+          'https://github.com/moses-om/portfolio/releases/download/v1.0-media/ashesi-demo.mp4'
         ],
         link: null
       },
@@ -10248,7 +10237,7 @@
           'eahub_1.webp',
           'eahub_2.webp',
           'eahub_3.webp',
-          'https://github.com/moses-om/portfolio-dev/releases/download/v1.0-media/eahub-demo.mp4'
+          'https://github.com/moses-om/portfolio/releases/download/v1.0-media/eahub-demo.mp4'
         ],
         link: null
       },
@@ -12558,7 +12547,7 @@
 
         setTimeout(() => {
           const bodyEl = document.getElementById('researchBody');
-          if (bodyEl) bodyEl.replaceChildren();
+          if (bodyEl) bodyEl.innerHTML = '';
           isRestoringScroll = false;
         }, 600);
 
@@ -12583,7 +12572,7 @@
 
         setTimeout(() => {
           const bodyEl = document.getElementById('researchBody');
-          if (bodyEl) bodyEl.replaceChildren();
+          if (bodyEl) bodyEl.innerHTML = '';
           isRestoringScroll = false;
         }, 600);
 
@@ -13130,9 +13119,11 @@ By prioritizing local caching and page-level data before reaching out to cloud m
     })();
 
   </script>
-  <!-- Live Reload / Auto-Refresh during development -->
+  <!-- Live Reload / Auto-Refresh during local development only -->
   <script>
     (function () {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (!isLocal) return;
       let lastModified = null;
       setInterval(async () => {
         try {
@@ -13148,18 +13139,28 @@ By prioritizing local caching and page-level data before reaching out to cloud m
   </script>
   <!-- Moses Gemini AI Assistant & Presentation Scaffold (Production & Local) -->
   <script>
-    window.MOSES_AI_API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-      ? 'http://localhost:3001'
-      : 'https://moses-ai-backend.onrender.com';
     (function () {
-      var base = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-        ? 'http://localhost:3001'
-        : 'https://moses-ai-backend.onrender.com';
+      var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      var apiBase = isLocal ? 'http://localhost:3001' : 'https://moses-ai-backend.onrender.com';
+      window.MOSES_AI_API_URL = apiBase;
 
+      // Load widget from same-origin CDN in production so Render cold-starts never block page load
       var sWidget = document.createElement('script');
-      sWidget.src = base + '/moses-chat-widget.js';
+      sWidget.src = isLocal ? (apiBase + '/moses-chat-widget.js') : './moses-chat-widget.js';
       sWidget.defer = true;
       document.head.appendChild(sWidget);
+
+      // Silently pre-warm Render backend during browser idle time on live site
+      if (!isLocal) {
+        var warmBackend = function () {
+          fetch(apiBase + '/api/health', { mode: 'cors', credentials: 'omit' }).catch(function () { });
+        };
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(warmBackend, { timeout: 3000 });
+        } else {
+          setTimeout(warmBackend, 1500);
+        }
+      }
     })();
   </script>
 </body>

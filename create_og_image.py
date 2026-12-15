@@ -97,7 +97,7 @@ txt_draw.text((80, 355), "• Power BI & Data Modeling\n• SQL / Data Pipelines
 # Domain URL Box
 url_box = [80, 475, 590, 530]
 txt_draw.rounded_rectangle(url_box, radius=8, fill=(21, 37, 84), outline=(184, 134, 11), width=2)
-txt_draw.text((100, 492), "🌐 moses-om.github.io/portfolio-dev", fill='#FFFFFF', font=font_sub)
+txt_draw.text((100, 492), "🌐 moses-om.github.io/portfolio", fill='#FFFFFF', font=font_sub)
 
 # Save composite og-image.png
 canvas.save('og-image.png', 'PNG')

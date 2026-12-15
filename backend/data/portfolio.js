@@ -201,7 +201,7 @@ const portfolioData = {
       filterTag: "dev",
       status: "Production Grounded Engine & Peer-Review Preprint",
       url: "http://localhost:3001/admin/",
-      github: "https://github.com/moses-om/portfolio-dev",
+      github: "https://github.com/moses-om/portfolio",
       stack: ["First-Principles Architecture", "Node.js / Express", "Multilayer Retrieval Pipeline", "In-Memory Tiered Caching", "Dynamic DOM Grounding", "HITL Governance Console", "Gemini 3.x Fallback Cascade", "Zero-Latency Authority Bouncer", "Zero-Cost Production AI"],
       problem: "Deploying conversational AI in production usually forces a frustrating compromise: commercial cloud LLMs rack up monthly API bills, introduce noticeable latency for basic queries, and still risk hallucinating when asked about personal background or specific project details. Instead of stringing together standard off-the-shelf RAG tools, I designed MIRA from first principles to solve this directly: an assistant that answers questions about my work with strict factual accuracy, sub-10ms response times, and zero recurring cloud costs ($0.00).",
       solution: "Structured MIRA around 4 core architectural tiers executed through an 8-stage routing pipeline that prioritizes deterministic local sources before ever making an external API call: combining tiered in-memory caching (269 variants resolved locally in 4.5ms–9.8ms), live DOM ground-truth extraction from active runtime webpage context, zero-latency server-side security guardrails, a custom Human-in-the-Loop review console, and a resilient 4-tier Gemini fallback cascade (3.7-flash → 3.5-flash-lite → 3.5-flash → 3.8-flash).",
