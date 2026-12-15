@@ -3,27 +3,50 @@
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const CANDIDATE_CACHE_PATH = path.join(__dirname, 'data', 'candidate-cache.json');
+const testDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mira-candidate-store-'));
+const previousDataDir = process.env.MIRA_DATA_DIR;
+const previousSeedsDir = process.env.MIRA_SEEDS_DIR;
+const testRuntimeDir = path.join(testDataDir, 'runtime');
+const testSeedsDir = path.join(testDataDir, 'seeds');
+fs.mkdirSync(testSeedsDir, { recursive: true });
+fs.writeFileSync(path.join(testSeedsDir, 'candidate-baseline.json'), '[]', 'utf8');
+fs.writeFileSync(path.join(testSeedsDir, 'candidate-promotion-log-baseline.json'), '[]', 'utf8');
+process.env.MIRA_DATA_DIR = testRuntimeDir;
+process.env.MIRA_SEEDS_DIR = testSeedsDir;
+const CANDIDATE_CACHE_PATH = path.join(testRuntimeDir, 'candidate-cache.json');
 
-// Backup original candidate cache before test
-let originalData = '[]';
-if (fs.existsSync(CANDIDATE_CACHE_PATH)) {
-  originalData = fs.readFileSync(CANDIDATE_CACHE_PATH, 'utf8');
+function cleanupTestData() {
+  fs.rmSync(testDataDir, { recursive: true, force: true });
+  if (previousDataDir === undefined) delete process.env.MIRA_DATA_DIR;
+  else process.env.MIRA_DATA_DIR = previousDataDir;
+  if (previousSeedsDir === undefined) delete process.env.MIRA_SEEDS_DIR;
+  else process.env.MIRA_SEEDS_DIR = previousSeedsDir;
 }
 
-// Reset file to empty array for testing
-fs.writeFileSync(CANDIDATE_CACHE_PATH, '[]', 'utf8');
+process.once('exit', cleanupTestData);
 
-const { stageCandidate, loadCandidates } = require('./utils/candidateStore');
+const {
+  MAX_CANDIDATE_ENTRIES,
+  MAX_CANDIDATE_QUERY_CHARS,
+  MAX_CANDIDATE_RESPONSE_CHARS,
+  stageCandidate,
+  loadCandidates
+} = require('./utils/candidateStore');
+
+if (!fs.existsSync(testRuntimeDir)) {
+  throw new Error('Candidate store bootstrap did not create its configured runtime data directory.');
+}
+fs.writeFileSync(CANDIDATE_CACHE_PATH, '[]', 'utf8');
 
 console.log('==================================================');
 console.log(' Phase 6D-1 Candidate Staging Engine Test Suite');
 console.log('==================================================\n');
 
 let passCount = 0;
-const totalTests = 6;
+const totalTests = 9;
 
 // TEST 1: Normal Portfolio-Related Response Staging
 console.log('--- TEST 1: Normal Portfolio-Related Staging ---');
@@ -89,9 +112,53 @@ try {
 console.log(`[${test6Passed ? 'PASS' : 'FAIL'}] Test 6: Non-blocking error handling succeeded without crashing application\n`);
 if (test6Passed) passCount++;
 
+// TEST 7: Oversized candidates are not persisted
+console.log('--- TEST 7: Candidate Storage Bounds ---');
+const oversizedQuery = stageCandidate(
+  `What certifications is Moses currently working towards?${'x'.repeat(MAX_CANDIDATE_QUERY_CHARS)}`,
+  t1Resp,
+  'gemini-3.6-flash'
+);
+const oversizedResponse = stageCandidate(
+  t1Query,
+  `A${'x'.repeat(MAX_CANDIDATE_RESPONSE_CHARS)}`,
+  'gemini-3.6-flash'
+);
+const test7Passed = !oversizedQuery.staged && !oversizedResponse.staged && loadCandidates().length === 1;
+console.log(`[${test7Passed ? 'PASS' : 'FAIL'}] Test 7: Oversized query and response rejected without changing the cache\n`);
+if (test7Passed) passCount++;
+
+// TEST 8: A malformed cache is preserved instead of being overwritten
+console.log('--- TEST 8: Malformed Cache Preservation ---');
+const validCache = fs.readFileSync(CANDIDATE_CACHE_PATH, 'utf8');
+fs.writeFileSync(CANDIDATE_CACHE_PATH, '{', 'utf8');
+const malformedResult = stageCandidate(t1Query, t1Resp, 'gemini-3.6-flash');
+const malformedPreserved = fs.readFileSync(CANDIDATE_CACHE_PATH, 'utf8') === '{';
+fs.writeFileSync(CANDIDATE_CACHE_PATH, validCache, 'utf8');
+const test8Passed = !malformedResult.staged && malformedPreserved;
+console.log(`[${test8Passed ? 'PASS' : 'FAIL'}] Test 8: Malformed cache is not replaced by a new staging write\n`);
+if (test8Passed) passCount++;
+
+// TEST 9: Candidate count limit prevents unbounded file growth
+console.log('--- TEST 9: Candidate Count Limit ---');
+const fullCache = Array.from({ length: MAX_CANDIDATE_ENTRIES }, (_, index) => ({
+  id: `candidate_fixture_${index}`,
+  originalQuery: `Fixture question ${index}`,
+  normalizedQueryTokens: [`fixture_${index}`],
+  answer: 'Fixture answer.'
+}));
+fs.writeFileSync(CANDIDATE_CACHE_PATH, JSON.stringify(fullCache), 'utf8');
+const cacheBeforeCapacityCheck = fs.readFileSync(CANDIDATE_CACHE_PATH, 'utf8');
+const fullCacheResult = stageCandidate(t1Query, t1Resp, 'gemini-3.6-flash');
+const cacheAfterCapacityCheck = fs.readFileSync(CANDIDATE_CACHE_PATH, 'utf8');
+const test9Passed = !fullCacheResult.staged &&
+  fullCache.length === MAX_CANDIDATE_ENTRIES &&
+  cacheBeforeCapacityCheck === cacheAfterCapacityCheck;
+console.log(`[${test9Passed ? 'PASS' : 'FAIL'}] Test 9: Cache limit rejects new records without altering existing records\n`);
+if (test9Passed) passCount++;
+
 console.log('==================================================');
 console.log(` SUMMARY: ${passCount} / ${totalTests} TESTS PASSED`);
 console.log('==================================================\n');
 
-// Restore original candidate cache data
-fs.writeFileSync(CANDIDATE_CACHE_PATH, originalData, 'utf8');
+if (passCount !== totalTests) process.exitCode = 1;

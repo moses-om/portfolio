@@ -6,16 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MIRA Knowledge Governance Console</title>
   <!-- MIRA Favicon Icons -->
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/x-icon" href="/admin/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/admin/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/admin/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/admin/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=2.5">
+  <link rel="stylesheet" href="admin.css?v=3.4">
 </head>
 
 <body class="admin-body">
@@ -76,10 +76,6 @@
         </div>
       </div>
       <div class="header-actions">
-        <div class="system-status" id="systemStatusBadge">
-          <span class="status-dot"></span>
-          <span id="statusText">Connecting...</span>
-        </div>
         <button class="btn btn-secondary btn-sm" id="refreshAllBtn" title="Reload all data">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
@@ -134,6 +130,15 @@
         </svg>
         Provenance Audit Log
         <span class="tab-badge" id="logTabCount">0</span>
+      </button>
+      <button class="nav-tab" data-tab="analytics">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+          <line x1="2" y1="20" x2="22" y2="20" />
+        </svg>
+        Recruiter Analytics
       </button>
     </nav>
 
@@ -194,11 +199,11 @@
     <section class="tab-pane active" id="paneQueue">
       <div class="toolbar">
         <div class="filter-group">
-          <label class="filter-label">Status:</label>
+          <label class="filter-label">Review decision:</label>
           <div class="segmented-control" id="statusFilterControl">
             <button class="seg-btn active" data-val="ALL">All</button>
             <button class="seg-btn" data-val="PENDING">Pending</button>
-            <button class="seg-btn" data-val="PROMOTED">Promoted</button>
+            <button class="seg-btn" data-val="PROMOTED">Variant Promoted</button>
             <button class="seg-btn" data-val="REJECTED">Rejected</button>
             <button class="seg-btn" data-val="KEEP_FOR_REVIEW">Keep for Review</button>
           </div>
@@ -232,12 +237,12 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th style="width: 200px; text-align: left; padding-left: 18px;">Candidate ID</th>
+              <th style="width: 180px; text-align: left; padding-left: 18px;">Candidate ID</th>
               <th style="text-align: center; padding-left: 8px;">Original Query</th>
               <th style="width: 190px; text-align: center;">Classification</th>
-              <th style="width: 130px; text-align: center;">Recommendation</th>
-              <th style="width: 110px; text-align: center;">Status</th>
-              <th style="width: 90px; text-align: center;">Action</th>
+              <th style="width: 135px; text-align: center;">Recommendation</th>
+              <th style="width: 130px; text-align: center;">Review Decision</th>
+              <th style="width: 125px; min-width: 125px; text-align: center; padding-right: 18px;">Action</th>
             </tr>
           </thead>
           <tbody id="candidateTableBody">
@@ -285,8 +290,7 @@
           <div class="batch-progress-block">
             <div class="progress-labels">
               <span id="batchProgressLabel">Candidate 0 of 0</span>
-              <span class="shortcut-tip">Shortcuts: <b>P</b> = Promote | <b>R</b> = Reject | <b>K</b> = Keep |
-                <b>←/→</b> = Nav</span>
+              <span class="shortcut-tip">Shortcuts: <b>P/R/K</b> = Verify Modal | <b>Ctrl+P/R/K</b> = Quick Apply | <b>←/→</b> = Nav</span>
             </div>
             <div class="progress-track">
               <div class="progress-fill" id="batchProgressFill" style="width: 0%;"></div>
@@ -325,7 +329,7 @@
                 </div>
 
                 <div class="answer-box">
-                  <span class="answer-label">Generated Response (Layer 4 LLM):</span>
+                  <span class="answer-label">Generated Response (unverified; not served directly):</span>
                   <div class="answer-text" id="wsCandidateAnswer">-</div>
                 </div>
               </div>
@@ -358,6 +362,10 @@
                   <div class="gov-field full-width">
                     <span class="meta-label">Grounding Evidence</span>
                     <span class="gov-val font-mono" id="wsGroundingEvidence" style="font-size: 11px;">-</span>
+                  </div>
+                  <div class="gov-field full-width">
+                    <span class="meta-label">Current FAQ Routing</span>
+                    <span class="gov-val text-muted" id="wsCurrentRoute">-</span>
                   </div>
                 </div>
 
@@ -496,6 +504,131 @@
         </table>
       </div>
     </section>
+
+    <!-- TAB 5: RECRUITER INTENT ANALYTICS -->
+    <section class="tab-pane" id="paneAnalytics">
+      <div class="analytics-wrapper">
+
+        <!-- Analytics Header -->
+        <div class="analytics-page-header">
+          <div>
+            <h2 class="analytics-title">Recruiter Intent & Topic Analytics</h2>
+            <p class="analytics-subtitle">Query intelligence across competency demand, visitor personas, and portfolio blind spots</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="refreshAnalyticsBtn" title="Refresh analytics data">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            Refresh
+          </button>
+        </div>
+
+        <!-- Analytics Summary KPI Strip -->
+        <div class="analytics-kpi-grid" id="analyticsKpiGrid">
+          <div class="akpi-card">
+            <div class="akpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+                <line x1="2" y1="20" x2="22" y2="20" />
+              </svg>
+            </div>
+            <div class="akpi-val" id="akpiTotalQueries">—</div>
+            <div class="akpi-label">Total Analyzed Queries</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+            </div>
+            <div class="akpi-val" id="akpiTopCompetency">—</div>
+            <div class="akpi-label">Top Queried Competency</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+              </svg>
+            </div>
+            <div class="akpi-val" id="akpiTopPersona">—</div>
+            <div class="akpi-label">Dominant Visitor Persona</div>
+          </div>
+          <div class="akpi-card akpi-card-alert">
+            <div class="akpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.3 3.9 1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <div class="akpi-val" id="akpiBlindspots">—</div>
+            <div class="akpi-label">Queries Needing Review</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            </div>
+            <div class="akpi-val" id="akpiCacheHit">—</div>
+            <div class="akpi-label">Cache Hit Ratio</div>
+          </div>
+        </div>
+
+        <!-- Main Analytics Grid -->
+        <div class="analytics-main-grid">
+
+          <!-- LEFT: Competency Heatmap -->
+          <div class="analytics-card analytics-card-wide">
+            <div class="analytics-card-header">
+              <div class="analytics-card-title">Competency Demand Heatmap</div>
+              <div class="analytics-card-badge">QUERY FREQUENCY</div>
+            </div>
+            <div class="analytics-card-body" id="competencyHeatmapContainer">
+              <div class="analytics-loading">Loading competency data...</div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Persona Breakdown -->
+          <div class="analytics-card">
+            <div class="analytics-card-header">
+              <div class="analytics-card-title">Visitor Persona Profiling</div>
+              <div class="analytics-card-badge">RECRUITER SIGNALS</div>
+            </div>
+            <div class="analytics-card-body" id="personaBreakdownContainer">
+              <div class="analytics-loading">Loading persona data...</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Blindspot Clusters Section -->
+        <div class="analytics-card analytics-card-full">
+          <div class="analytics-card-header">
+            <div class="analytics-card-title">Portfolio Blind Spot Detection</div>
+            <div class="analytics-card-badge analytics-badge-warn">GAP ANALYSIS</div>
+          </div>
+          <div class="analytics-card-body" id="blindspotClustersContainer">
+            <div class="analytics-loading">Analyzing blind spots...</div>
+          </div>
+        </div>
+
+        <!-- Recent Tagged Queries Feed -->
+        <div class="analytics-card analytics-card-full">
+          <div class="analytics-card-header">
+            <div class="analytics-card-title">Recent Query Intelligence Feed</div>
+            <div class="analytics-card-badge">LAST 25 QUERIES</div>
+          </div>
+          <div class="analytics-card-body" id="recentQueriesContainer">
+            <div class="analytics-loading">Loading query feed...</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
   </div>
 
   <!-- DRY-RUN CONFIRMATION MODAL -->
@@ -586,7 +719,7 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="admin.js?v=2.4"></script>
+  <script src="admin.js?v=3.0"></script>
 </body>
 
 </html>

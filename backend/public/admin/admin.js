@@ -133,6 +133,19 @@ const api = {
     return data;
   },
 
+  async moveFaqVariant(sourceFaqId, targetFaqId, variantText) {
+    const res = await authFetch('/api/admin/faqs/move-variant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sourceFaqId, targetFaqId, variantText })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to move variant.');
+    }
+    return data;
+  },
+
   async getCandidates(params = {}) {
     const query = new URLSearchParams(params).toString();
     const res = await authFetch(`/api/admin/candidates?${query}`);
@@ -151,6 +164,12 @@ const api = {
     const query = new URLSearchParams(params).toString();
     const res = await authFetch(`/api/admin/log?${query}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch audit logs`);
+    return await res.json();
+  },
+
+  async getAnalytics() {
+    const res = await authFetch('/api/admin/analytics');
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to fetch analytics`);
     return await res.json();
   },
 
@@ -217,7 +236,8 @@ const el = {
     queue: document.getElementById('paneQueue'),
     batch: document.getElementById('paneBatch'),
     faqs: document.getElementById('paneFaqs'),
-    provenance: document.getElementById('paneProvenance')
+    provenance: document.getElementById('paneProvenance'),
+    analytics: document.getElementById('paneAnalytics')
   },
 
   // Tab Badges
@@ -275,6 +295,7 @@ const el = {
   wsRecommendation: document.getElementById('wsRecommendation'),
   wsReason: document.getElementById('wsReason'),
   wsGroundingEvidence: document.getElementById('wsGroundingEvidence'),
+  wsCurrentRoute: document.getElementById('wsCurrentRoute'),
   wsFaqSelect: document.getElementById('wsFaqSelect'),
   wsFaqPreviewTitle: document.getElementById('wsFaqPreviewTitle'),
   wsFaqPreviewAnswer: document.getElementById('wsFaqPreviewAnswer'),
@@ -352,20 +373,20 @@ function showToast(message, type = 'info') {
 // Initial Data Load
 async function initApp() {
   try {
-    el.statusText.textContent = 'Connecting...';
+    if (el.statusText) el.statusText.textContent = 'Connecting...';
     updateClassificationFilter(state.filters.classification);
     updateBatchSizeSelection(state.batch.size);
+    await loadStats();
+    state.isAuthenticated = true;
     await Promise.all([
-      loadStats(),
       loadFaqs(),
       loadCandidates(),
       loadLogs()
     ]);
-    state.isAuthenticated = true;
-    el.statusText.textContent = 'System Active';
+    if (el.statusText) el.statusText.textContent = 'System Active';
     showConsole();
   } catch (err) {
-    el.statusText.textContent = 'Error';
+    if (el.statusText) el.statusText.textContent = 'Error';
     if (err.message && err.message.includes('401')) {
       if (state.isAuthenticated) {
         state.isAuthenticated = false;
@@ -387,23 +408,23 @@ async function loadStats() {
   const data = await api.getStats();
   state.stats = data;
 
-  el.kpiCandidates.textContent = data.totalCandidates || 0;
-  el.kpiFaqs.textContent = data.totalVerifiedFaqs || 0;
-  el.kpiVariants.textContent = data.totalQuestionVariants || 0;
-  el.kpiDecisions.textContent = data.totalLoggedDecisions || 0;
-  el.kpiEligible.textContent = data.eligibleForReview || 0;
+  if (el.kpiCandidates) el.kpiCandidates.textContent = data.totalCandidates || 0;
+  if (el.kpiFaqs) el.kpiFaqs.textContent = data.totalVerifiedFaqs || 0;
+  if (el.kpiVariants) el.kpiVariants.textContent = data.totalQuestionVariants || 0;
+  if (el.kpiDecisions) el.kpiDecisions.textContent = data.totalLoggedDecisions || 0;
+  if (el.kpiEligible) el.kpiEligible.textContent = data.eligibleForReview || 0;
 
-  el.queueTabCount.textContent = data.totalCandidates || 0;
-  el.batchTabCount.textContent = data.eligibleForReview || 0;
-  el.faqsTabCount.textContent = data.totalVerifiedFaqs || 0;
-  el.logTabCount.textContent = data.totalLoggedDecisions || 0;
+  if (el.queueTabCount) el.queueTabCount.textContent = data.totalCandidates || 0;
+  if (el.batchTabCount) el.batchTabCount.textContent = data.eligibleForReview || 0;
+  if (el.faqsTabCount) el.faqsTabCount.textContent = data.totalVerifiedFaqs || 0;
+  if (el.logTabCount) el.logTabCount.textContent = data.totalLoggedDecisions || 0;
 
   const cb = data.classificationBreakdown || {};
-  el.clsCountDuplicate.textContent = cb.CANONICAL_DUPLICATE || 0;
-  el.clsCountSynthesis.textContent = cb.CANONICAL_SUPPORTED_SYNTHESIS || 0;
-  el.clsCountReview.textContent = cb.REQUIRES_REVIEW || 0;
-  el.clsCountGuardrail.textContent = cb.GUARDRAIL_RESPONSE || 0;
-  el.clsCountScope.textContent = cb.OUT_OF_SCOPE || 0;
+  if (el.clsCountDuplicate) el.clsCountDuplicate.textContent = cb.CANONICAL_DUPLICATE || 0;
+  if (el.clsCountSynthesis) el.clsCountSynthesis.textContent = cb.CANONICAL_SUPPORTED_SYNTHESIS || 0;
+  if (el.clsCountReview) el.clsCountReview.textContent = cb.REQUIRES_REVIEW || 0;
+  if (el.clsCountGuardrail) el.clsCountGuardrail.textContent = cb.GUARDRAIL_RESPONSE || 0;
+  if (el.clsCountScope) el.clsCountScope.textContent = cb.OUT_OF_SCOPE || 0;
 }
 
 // Load Canonical FAQs
@@ -422,17 +443,17 @@ function renderFaqs(faqs) {
   }
 
   el.faqsContainer.innerHTML = faqs.map(f => `
-    <div class="faq-card" data-id="${escapeHtml(f.id)}">
+    <div class="faq-card" data-id="${escapeHtml(f.id)}" data-drop-faq-id="${escapeHtml(f.id)}">
       <div class="faq-header">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span class="faq-id-badge">${escapeHtml(f.id)}</span>
           <span class="faq-category-badge">${escapeHtml(f.category || 'General')}</span>
         </div>
         <div class="faq-card-actions">
-          <button class="faq-btn-icon" onclick="openEditFaqModal('${escapeHtml(f.id)}')" title="Edit canonical answer or variants">
+          <button class="faq-btn-icon" data-action="edit-faq" data-faq-id="${escapeHtml(f.id)}" title="Edit canonical answer or variants">
             ✏️ Edit
           </button>
-          <button class="faq-btn-icon faq-btn-delete" onclick="openDeleteFaqModal('${escapeHtml(f.id)}')" title="Permanently delete FAQ entry">
+          <button class="faq-btn-icon faq-btn-delete" data-action="delete-faq" data-faq-id="${escapeHtml(f.id)}" title="Permanently delete FAQ entry">
             🗑️ Delete
           </button>
         </div>
@@ -441,18 +462,20 @@ function renderFaqs(faqs) {
       <div class="faq-canonical-answer">
         ${escapeHtml(f.answer || '')}
       </div>
-      <div class="faq-variants-list">
+      <div class="faq-variants-list" data-drop-faq-id="${escapeHtml(f.id)}">
         <div class="faq-variants-title">
           <span>Question Variants (${(f.questions || []).length})</span>
-          <button class="faq-btn-icon" style="padding: 2px 6px; font-size: 10px;" onclick="openEditFaqModal('${escapeHtml(f.id)}')">
+          <span class="faq-drag-hint" style="font-size: 11px; color: var(--text-muted); font-weight: 400; text-transform: none; margin-left: auto; margin-right: 8px;">⇄ Drag variant to move category</span>
+          <button class="faq-btn-icon" style="padding: 2px 6px; font-size: 10px;" data-action="edit-faq" data-faq-id="${escapeHtml(f.id)}">
             + Add Variant
           </button>
         </div>
-        <div class="faq-variants-tags">
+        <div class="faq-variants-tags" data-drop-faq-id="${escapeHtml(f.id)}">
           ${(f.questions || []).map(q => `
-            <div class="variant-tag">
-              <span>${escapeHtml(q)}</span>
-              <button class="variant-remove-btn" onclick="deleteFaqVariant('${escapeHtml(f.id)}', '${escapeHtml(q).replace(/'/g, "\\'")}')" title="Delete this variant">✕</button>
+            <div class="variant-tag draggable-variant" draggable="true" data-action="drag-variant" data-faq-id="${escapeHtml(f.id)}" data-variant="${escapeHtml(q)}" title="Drag & drop onto another FAQ card to move category">
+              <span class="variant-drag-handle" aria-hidden="true" title="Drag to reassign category">⋮⋮</span>
+              <span class="variant-text">${escapeHtml(q)}</span>
+              <button class="variant-remove-btn" data-action="delete-variant" data-faq-id="${escapeHtml(f.id)}" data-variant="${escapeHtml(q)}" title="Delete this variant">✕</button>
             </div>
           `).join('')}
         </div>
@@ -616,6 +639,7 @@ window.openDeleteFaqModal = openDeleteFaqModal;
 window.deleteFaqVariant = deleteFaqVariant;
 
 function populateFaqDropdown(faqs) {
+  if (!el.wsFaqSelect) return;
   el.wsFaqSelect.innerHTML = `
     <option value="">-- Select Destination FAQ --</option>
     ${faqs.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.id)} (${(f.questions || []).length} variants)</option>`).join('')}
@@ -686,7 +710,7 @@ function renderCandidateTable(candidates) {
   }
 
   el.candidateTableBody.innerHTML = candidates.map((c, idx) => `
-    <tr class="clickable" style="animation-delay: ${Math.min(idx * 0.025, 0.22)}s;" onclick="openWorkstationForCandidate('${escapeHtml(c.id)}')">
+    <tr class="clickable" style="animation-delay: ${Math.min(idx * 0.025, 0.22)}s;" data-candidate-id="${escapeHtml(c.id)}">
       <td class="font-mono" style="font-size: 12px; color: var(--text-orange); text-align: left; padding: 14px 8px 14px 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(c.id)}">${escapeHtml(c.id)}</td>
       <td style="overflow: hidden; padding-left: 10px;">
         <div style="font-weight: 600; font-size: 15.5px; color: var(--text-primary); margin-bottom: 4px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(c.originalQuery || '')}">${escapeHtml(c.originalQuery || '')}</div>
@@ -698,9 +722,11 @@ function renderCandidateTable(candidates) {
           ${escapeHtml(c.recommendation || '-')}
         </span>
       </td>
-      <td style="text-align: center;">${getStatusPill(c.status)}</td>
       <td style="text-align: center;">
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); openWorkstationForCandidate('${escapeHtml(c.id)}')">
+        ${getStatusPill(c.status)}
+      </td>
+      <td style="text-align: center; width: 125px; min-width: 125px; padding: 10px 18px 10px 8px; white-space: nowrap;">
+        <button class="btn btn-secondary btn-sm" data-action="inspect-candidate" data-candidate-id="${escapeHtml(c.id)}" style="min-width: 88px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;">
           Inspect ↗
         </button>
       </td>
@@ -741,7 +767,7 @@ function getStatusPill(status) {
     case 'PENDING':
       return `<span class="status-pill pill-pending">PENDING</span>`;
     case 'PROMOTED':
-      return `<span class="status-pill pill-promoted">PROMOTED</span>`;
+      return `<span class="status-pill pill-promoted">VARIANT PROMOTED</span>`;
     case 'REJECTED':
       return `<span class="status-pill pill-rejected">REJECTED</span>`;
     case 'KEEP_FOR_REVIEW':
@@ -772,6 +798,7 @@ async function loadLogs() {
 }
 
 function renderLogs(logs) {
+  if (!el.logTableBody) return;
   if (logs.length === 0) {
     el.logTableBody.innerHTML = `
       <tr>
@@ -937,7 +964,9 @@ function renderCurrentBatchCandidate() {
   el.batchProgressFill.style.width = `${((idx + 1) / q.length) * 100}%`;
 
   const candStatus = c.status || 'PENDING';
-  el.wsCandidateStatus.textContent = candStatus === 'KEEP_FOR_REVIEW' ? 'KEEP REVIEW' : candStatus;
+  el.wsCandidateStatus.textContent = candStatus === 'PROMOTED'
+    ? 'VARIANT PROMOTED'
+    : candStatus === 'KEEP_FOR_REVIEW' ? 'KEEP REVIEW' : candStatus;
   el.wsCandidateStatus.className = `status-pill ${candStatus === 'PROMOTED' ? 'pill-promoted' : candStatus === 'REJECTED' ? 'pill-rejected' : candStatus === 'KEEP_FOR_REVIEW' ? 'pill-keep' : 'pill-pending'}`;
 
   el.wsCandidateId.textContent = c.id;
@@ -954,6 +983,20 @@ function renderCurrentBatchCandidate() {
   el.wsRecommendation.style.color = getRecommendationColor(c.recommendation);
   el.wsReason.textContent = c.reason || 'Candidate evaluated for canonical consistency.';
   el.wsGroundingEvidence.textContent = c.groundingEvidence || 'portfolio.identity / portfolio.skills';
+  if (el.wsCurrentRoute) {
+    const route = c.routeIntegrity;
+    if (!route) {
+      el.wsCurrentRoute.textContent = 'Not promoted to a canonical FAQ variant.';
+    } else if (route.status === 'RESOLVES_TO_DESTINATION') {
+      el.wsCurrentRoute.textContent = `Resolves to selected FAQ: ${route.matchedFaqId} (${route.retrievalTier}).`;
+    } else if (route.status === 'RESOLVES_ELSEWHERE') {
+      el.wsCurrentRoute.textContent = `Mismatch: selected ${route.destinationFaqId || 'no FAQ'}, but current matching selects ${route.matchedFaqId} (${route.retrievalTier}).`;
+    } else if (route.status === 'AMBIGUOUS') {
+      el.wsCurrentRoute.textContent = `Ambiguous exact match for selected FAQ ${route.destinationFaqId || 'unknown'}; MIRA will not choose one automatically.`;
+    } else {
+      el.wsCurrentRoute.textContent = `No current verified FAQ match for selected FAQ ${route.destinationFaqId || 'unknown'}.`;
+    }
+  }
 
   // Destination FAQ Selector Pre-selection
   if (c.destinationFaqId) {
@@ -1053,13 +1096,14 @@ function promptPromoteCurrent() {
       "${escapeHtml(c.originalQuery)}"
     </div>
     <div><b>Destination Canonical FAQ:</b> <span class="font-mono text-blue">${escapeHtml(targetFaqId)}</span></div>
-    <div style="margin-top: 8px;"><b>Effect:</b> Adds 1 natural question variant to Layer 2 cache.</div>
+    <div style="margin-top: 8px;"><b>Effect:</b> Adds this question as a variant for the selected canonical FAQ in Layer 2.</div>
+    <div><b>Generated response:</b> Remains unverified and is not served directly.</div>
     <div><b>Canonical Answer Text:</b> <span class="text-green font-semibold">100% UNCHANGED</span></div>
     <div><b>Provenance Log:</b> Will append permanent record with timestamp.</div>
   `;
 
   el.modalAlert.innerHTML = `
-    ⚠️ <b>Safety Notice:</b> Promotion permanently adds this question variant to ground-truth retrieval. Canonical answers and portfolio facts will NOT be modified.
+    ⚠️ <b>Safety Notice:</b> Only the question variant is promoted. MIRA answers with the selected FAQ's canonical answer; the generated candidate response and portfolio facts are not promoted or modified.
   `;
 
   el.modalConfirmBtn.className = 'btn btn-success';
@@ -1121,12 +1165,44 @@ function promptKeepCurrent() {
   `;
 
   el.modalAlert.innerHTML = `
-    ℹ️ <b>Retention Notice:</b> Candidate remains available for dynamic Layer 3 acceleration but will not be promoted to canonical Tier 2 cache.
+    ℹ️ <b>Retention Notice:</b> The candidate remains in the governance store for later review. Because its answer is unverified, it is not served from Layer 3 and is not added to the canonical FAQ.
   `;
 
   el.modalConfirmBtn.className = 'btn btn-warning';
   el.modalConfirmBtn.textContent = 'Keep for Review';
   el.actionModal.style.display = 'flex';
+}
+
+// Quick Direct Decision (Bypasses verification modal on Ctrl+Key)
+async function quickExecuteAction(type) {
+  const c = state.currentCandidate;
+  if (!c) return;
+
+  if (type === 'PROMOTE') {
+    const targetFaqId = el.wsFaqSelect.value;
+    if (!targetFaqId) {
+      showToast('Please select a Destination FAQ before promoting.', 'error');
+      el.wsFaqSelect.focus();
+      return;
+    }
+    state.pendingAction = {
+      type: 'PROMOTE',
+      candidateId: c.id,
+      destinationFaqId: targetFaqId
+    };
+  } else if (type === 'REJECT') {
+    state.pendingAction = {
+      type: 'REJECT',
+      candidateId: c.id
+    };
+  } else if (type === 'KEEP') {
+    state.pendingAction = {
+      type: 'KEEP',
+      candidateId: c.id
+    };
+  }
+
+  await executePendingAction();
 }
 
 // Execute Confirmed Action
@@ -1230,7 +1306,191 @@ function switchTab(tabName) {
     loadFaqs();
   } else if (tabName === 'provenance') {
     loadLogs();
+  } else if (tabName === 'analytics') {
+    loadAnalytics();
   }
+}
+
+// ══════════════════════════════════════════════════
+// RECRUITER INTENT ANALYTICS — Load & Render
+// ══════════════════════════════════════════════════
+let analyticsData = null;
+
+async function loadAnalytics() {
+  const containers = [
+    document.getElementById('competencyHeatmapContainer'),
+    document.getElementById('personaBreakdownContainer'),
+    document.getElementById('blindspotClustersContainer'),
+    document.getElementById('recentQueriesContainer')
+  ];
+  containers.forEach(c => { if (c) c.innerHTML = '<div class="analytics-loading">Loading data...</div>'; });
+
+  try {
+    const data = await api.getAnalytics();
+    analyticsData = data;
+    renderAnalyticsSummary(data.summary || {});
+    renderCompetencyHeatmap(data.competencyHeatmap || []);
+    renderPersonaBreakdown(data.personaBreakdown || []);
+    renderBlindspotClusters(data.blindspotClusters || []);
+    renderRecentQueryFeed(data.recentTaggedQueries || []);
+  } catch (err) {
+    console.error('[Analytics] Failed to load:', err);
+    containers.forEach(c => { if (c) c.innerHTML = '<div class="analytics-loading" style="color:#b91c1c">Failed to load analytics. Check server logs.</div>'; });
+  }
+}
+
+function renderAnalyticsSummary(summary) {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('akpiTotalQueries', summary.totalAnalyzedQueries ?? '—');
+  set('akpiTopCompetency', summary.topCompetency ?? '—');
+  set('akpiTopPersona', summary.topPersona ?? '—');
+  set('akpiBlindspots', summary.totalBlindspotQueries ?? '—');
+  set('akpiCacheHit', summary.cacheHitRatio ?? '—');
+}
+
+function renderCompetencyHeatmap(items) {
+  const container = document.getElementById('competencyHeatmapContainer');
+  if (!container) return;
+  if (!items.length) {
+    container.innerHTML = '<div class="analytics-loading">No query data available yet. Queries will appear as visitors interact with MIRA.</div>';
+    return;
+  }
+  const maxCount = Math.max(...items.map(i => i.count), 1);
+  container.innerHTML = items.map(item => {
+    const barWidth = maxCount > 0 ? Math.round((item.count / maxCount) * 100) : 0;
+    return `
+      <div class="comp-row">
+        <div class="comp-dot" style="background:${escapeHtml(item.color)}"></div>
+        <div class="comp-label" title="${escapeHtml(item.description)}">${escapeHtml(item.name)}</div>
+        <div class="comp-bar-track">
+          <div class="comp-bar-fill" style="width:${barWidth}%;background:${escapeHtml(item.color)}30;border:1px solid ${escapeHtml(item.color)}60"></div>
+        </div>
+        <div class="comp-pct">${item.percentage}%</div>
+        <div class="comp-count">${item.count}</div>
+      </div>`;
+  }).join('');
+  // Animate bars after paint
+  requestAnimationFrame(() => {
+    container.querySelectorAll('.comp-bar-fill').forEach((bar, i) => {
+      const target = items[i];
+      const maxC = Math.max(...items.map(x => x.count), 1);
+      const w = maxC > 0 ? Math.round((target.count / maxC) * 100) : 0;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = w + '%'; }, 60);
+    });
+  });
+}
+
+function renderPersonaBreakdown(items) {
+  const container = document.getElementById('personaBreakdownContainer');
+  if (!container) return;
+  if (!items.length) {
+    container.innerHTML = '<div class="analytics-loading">No persona data yet.</div>';
+    return;
+  }
+  const PERSONA_COLORS = {
+    tech_lead: '#7c3aed',
+    hr_recruiter: '#0284c7',
+    executive: '#b45309',
+    academic: '#be185d',
+    general_visitor: '#6b7280'
+  };
+  container.innerHTML = '<div class="persona-list">' + items.map(p => {
+    const color = PERSONA_COLORS[p.id] || '#6b7280';
+    return `
+      <div class="persona-row">
+        <div class="persona-meta">
+          <span class="persona-name">${escapeHtml(p.name)}</span>
+          <span class="persona-pct-val">${p.percentage}%</span>
+        </div>
+        <div class="persona-sub">${escapeHtml(p.subtitle || '')} &nbsp;·&nbsp; ${p.count} queries</div>
+        <div class="persona-track">
+          <div class="persona-fill" data-pct="${p.percentage}" style="width:0%;background:${color}"></div>
+        </div>
+      </div>`;
+  }).join('') + '</div>';
+  // Animate fills
+  requestAnimationFrame(() => {
+    container.querySelectorAll('.persona-fill').forEach(fill => {
+      const pct = parseFloat(fill.getAttribute('data-pct') || '0');
+      setTimeout(() => { fill.style.width = pct + '%'; }, 80);
+    });
+  });
+}
+
+function renderBlindspotClusters(clusters) {
+  const container = document.getElementById('blindspotClustersContainer');
+  if (!container) return;
+  if (!clusters.length) {
+    container.innerHTML = '<div class="blindspot-empty">✅ No blindspot clusters detected. All visitor queries are well-grounded in portfolio content.</div>';
+    return;
+  }
+  container.innerHTML = '<div class="blindspot-grid">' + clusters.map(c => {
+    const samples = (c.sampleQueries || []).slice(0, 3).map(q =>
+      `<button type="button" class="blindspot-sample blindspot-review-link" data-review-query="${escapeHtml(q)}" aria-label="Review this query in Candidate Queue: ${escapeHtml(q)}" title="Find this query in the Candidate Queue"><span class="blindspot-review-query">"${escapeHtml(q)}"</span><span class="blindspot-review-action">Review query <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h9M8 4l4 4-4 4"/></svg></span></button>`
+    ).join('');
+    return `
+      <div class="blindspot-card">
+        <div class="blindspot-header">
+          <div class="blindspot-topic">${escapeHtml(c.topic)}</div>
+          <div class="blindspot-count-badge">${c.matchedQueriesCount} queries</div>
+        </div>
+        ${samples ? `<div class="blindspot-samples">${samples}</div>` : ''}
+        <div class="blindspot-rec"><strong>Recommendation:</strong> ${escapeHtml(c.recommendation)}</div>
+      </div>`;
+  }).join('') + '</div>';
+}
+
+function openBlindspotQueryForReview(query) {
+  if (!query) return;
+
+  state.filters.status = 'ALL';
+  state.filters.classification = 'ALL';
+  state.filters.search = query;
+  state.pagination.page = 1;
+
+  if (el.queueSearchInput) el.queueSearchInput.value = query;
+  if (el.queueSearchClearBtn) el.queueSearchClearBtn.style.display = 'inline-flex';
+  if (el.statusFilterControl) {
+    el.statusFilterControl.querySelectorAll('.seg-btn').forEach(button => {
+      button.classList.toggle('active', button.getAttribute('data-val') === 'ALL');
+    });
+  }
+  updateClassificationFilter('ALL');
+  switchTab('queue');
+  document.querySelector('#paneQueue .toolbar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderRecentQueryFeed(queries) {
+  const container = document.getElementById('recentQueriesContainer');
+  if (!container) return;
+  if (!queries.length) {
+    container.innerHTML = '<div class="analytics-loading">No recent queries available.</div>';
+    return;
+  }
+  const header = `
+    <div class="query-feed">
+      <div class="qfeed-row qfeed-header">
+        <div>Query</div>
+        <div>Persona</div>
+        <div>Competencies</div>
+        <div>Confidence</div>
+      </div>`;
+  const rows = queries.map(q => {
+    const score = parseFloat(q.confidenceScore || 0);
+    const scoreClass = score >= 0.88 ? 'score-high' : score >= 0.70 ? 'score-mid' : 'score-low';
+    const compTags = (q.competencies || []).slice(0, 3).map(c =>
+      `<span class="qfeed-comp-tag">${escapeHtml(c.split(' ')[0])}</span>`
+    ).join('');
+    return `
+      <div class="qfeed-row">
+        <div class="qfeed-query" title="${escapeHtml(q.query)}">${escapeHtml(q.query)}</div>
+        <div class="qfeed-persona">${escapeHtml(q.persona || '—')}</div>
+        <div class="qfeed-competencies">${compTags}</div>
+        <div class="qfeed-score ${scoreClass}">${(score * 100).toFixed(0)}%</div>
+      </div>`;
+  }).join('');
+  container.innerHTML = header + rows + '</div>';
 }
 
 function escapeHtml(text) {
@@ -1270,6 +1530,24 @@ function setupEventListeners() {
     await Promise.all([loadStats(), loadFaqs(), loadCandidates(), loadLogs()]);
     showToast('Data refresh complete.', 'success');
   });
+
+  // Refresh Analytics Button
+  const refreshAnalyticsBtn = document.getElementById('refreshAnalyticsBtn');
+  if (refreshAnalyticsBtn) {
+    refreshAnalyticsBtn.addEventListener('click', async () => {
+      showToast('Refreshing recruiter analytics...', 'info');
+      await loadAnalytics();
+      showToast('Analytics refreshed.', 'success');
+    });
+  }
+
+  const blindspotClustersContainer = document.getElementById('blindspotClustersContainer');
+  if (blindspotClustersContainer) {
+    blindspotClustersContainer.addEventListener('click', event => {
+      const reviewLink = event.target.closest('.blindspot-review-link');
+      if (reviewLink) openBlindspotQueryForReview(reviewLink.dataset.reviewQuery || '');
+    });
+  }
 
   // Classification Strip Click Filter (Toggle or Switch)
   document.querySelectorAll('.strip-item').forEach(item => {
@@ -1327,6 +1605,7 @@ function setupEventListeners() {
     el.queueSearchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) return;
         triggerQueueSearch();
       }
     });
@@ -1412,6 +1691,7 @@ function setupEventListeners() {
     el.customBatchSizeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) return;
         const val = parseInt(el.customBatchSizeInput.value, 10);
         if (!isNaN(val) && val > 0) {
           updateBatchSizeSelection('custom', Math.min(val, 100));
@@ -1450,6 +1730,7 @@ function setupEventListeners() {
     el.completeCustomBatchSizeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) return;
         const val = parseInt(el.completeCustomBatchSizeInput.value, 10);
         if (!isNaN(val) && val > 0) {
           updateBatchSizeSelection('custom', Math.min(val, 100));
@@ -1497,9 +1778,137 @@ function setupEventListeners() {
   el.logSearchInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
+      if (e.isComposing || e.keyCode === 229) return;
       triggerLogSearch();
     }
   });
+
+  // Candidate Queue Row Click Delegation
+  if (el.candidateTableBody) {
+    el.candidateTableBody.addEventListener('click', (e) => {
+      const inspectBtn = e.target.closest('[data-action="inspect-candidate"]');
+      if (inspectBtn) {
+        e.stopPropagation();
+        const candId = inspectBtn.getAttribute('data-candidate-id');
+        if (candId) openWorkstationForCandidate(candId);
+        return;
+      }
+
+      const row = e.target.closest('tr[data-candidate-id]');
+      if (row) {
+        const candId = row.getAttribute('data-candidate-id');
+        if (candId) openWorkstationForCandidate(candId);
+      }
+    });
+  }
+
+  // FAQ Card Action Click Delegation (Edit, Delete, Remove Variant)
+  if (el.faqsContainer) {
+    el.faqsContainer.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-action="edit-faq"]');
+      if (editBtn) {
+        const faqId = editBtn.getAttribute('data-faq-id');
+        if (faqId) openEditFaqModal(faqId);
+        return;
+      }
+
+      const deleteBtn = e.target.closest('[data-action="delete-faq"]');
+      if (deleteBtn) {
+        const faqId = deleteBtn.getAttribute('data-faq-id');
+        if (faqId) openDeleteFaqModal(faqId);
+        return;
+      }
+
+      const removeVariantBtn = e.target.closest('[data-action="delete-variant"]');
+      if (removeVariantBtn) {
+        const faqId = removeVariantBtn.getAttribute('data-faq-id');
+        const variant = removeVariantBtn.getAttribute('data-variant');
+        if (faqId && variant) deleteFaqVariant(faqId, variant);
+        return;
+      }
+    });
+
+    // FAQ Drag and Drop Variant Reassignment Delegation
+    let draggedVariantData = null; // { sourceFaqId, variantText, el }
+
+    el.faqsContainer.addEventListener('dragstart', (e) => {
+      const tag = e.target.closest('.variant-tag[draggable="true"]');
+      if (!tag) return;
+
+      const sourceFaqId = tag.getAttribute('data-faq-id');
+      const variantText = tag.getAttribute('data-variant');
+      if (!sourceFaqId || !variantText) return;
+
+      draggedVariantData = { sourceFaqId, variantText, el: tag };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', JSON.stringify({ sourceFaqId, variantText }));
+
+      setTimeout(() => {
+        tag.classList.add('dragging');
+      }, 0);
+      el.faqsContainer.classList.add('is-dragging-active');
+    });
+
+    el.faqsContainer.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+
+      const card = e.target.closest('.faq-card');
+      if (!card || !draggedVariantData) return;
+
+      const targetFaqId = card.getAttribute('data-drop-faq-id');
+      if (targetFaqId && targetFaqId !== draggedVariantData.sourceFaqId) {
+        el.faqsContainer.querySelectorAll('.faq-card.drag-over-active').forEach(c => {
+          if (c !== card) c.classList.remove('drag-over-active');
+        });
+        card.classList.add('drag-over-active');
+      }
+    });
+
+    el.faqsContainer.addEventListener('dragleave', (e) => {
+      const card = e.target.closest('.faq-card');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.classList.remove('drag-over-active');
+      }
+    });
+
+    el.faqsContainer.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      el.faqsContainer.classList.remove('is-dragging-active');
+      el.faqsContainer.querySelectorAll('.faq-card.drag-over-active').forEach(c => c.classList.remove('drag-over-active'));
+
+      const card = e.target.closest('.faq-card');
+      if (!card || !draggedVariantData) return;
+
+      const targetFaqId = card.getAttribute('data-drop-faq-id');
+      const { sourceFaqId, variantText } = draggedVariantData;
+
+      if (!targetFaqId || !sourceFaqId || !variantText) return;
+      if (targetFaqId === sourceFaqId) {
+        showToast(`Variant is already in ${targetFaqId}.`, 'info');
+        return;
+      }
+
+      try {
+        card.classList.add('is-drop-processing');
+        showToast(`Moving "${variantText}" → ${targetFaqId}...`, 'info');
+        await api.moveFaqVariant(sourceFaqId, targetFaqId, variantText);
+        showToast(`✓ Successfully moved "${variantText}" to ${targetFaqId}!`, 'success');
+        await Promise.all([loadStats(), loadFaqs()]);
+      } catch (err) {
+        showToast(`Failed to move variant: ${err.message}`, 'error');
+      } finally {
+        card.classList.remove('is-drop-processing');
+      }
+    });
+
+    el.faqsContainer.addEventListener('dragend', () => {
+      el.faqsContainer.classList.remove('is-dragging-active');
+      el.faqsContainer.querySelectorAll('.dragging').forEach(t => t.classList.remove('dragging'));
+      el.faqsContainer.querySelectorAll('.drag-over-active').forEach(c => c.classList.remove('drag-over-active'));
+      draggedVariantData = null;
+    });
+  }
 
   // FAQ Management & Modals
   if (el.openAddFaqModalBtn) {
@@ -1594,15 +2003,30 @@ function setupEventListeners() {
     if (state.activeTab !== 'batch') return;
     if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) || document.activeElement.isContentEditable) return;
 
-    if (e.key === 'p' || e.key === 'P') {
+    const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+    const keyLower = e.key.toLowerCase();
+
+    if (keyLower === 'p') {
       e.preventDefault();
-      promptPromoteCurrent();
-    } else if (e.key === 'r' || e.key === 'R') {
+      if (isCtrlOrMeta) {
+        quickExecuteAction('PROMOTE');
+      } else {
+        promptPromoteCurrent();
+      }
+    } else if (keyLower === 'r') {
       e.preventDefault();
-      promptRejectCurrent();
-    } else if (e.key === 'k' || e.key === 'K') {
+      if (isCtrlOrMeta) {
+        quickExecuteAction('REJECT');
+      } else {
+        promptRejectCurrent();
+      }
+    } else if (keyLower === 'k') {
       e.preventDefault();
-      promptKeepCurrent();
+      if (isCtrlOrMeta) {
+        quickExecuteAction('KEEP');
+      } else {
+        promptKeepCurrent();
+      }
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       if (state.batch.currentIndex < state.batch.queue.length - 1) {
@@ -1696,6 +2120,7 @@ async function handleLoginSubmit(e) {
       showToast('Authenticated as ' + username, 'success');
     } catch (uiErr) {
       console.warn('[Post-Login UI Warning]:', uiErr);
+      await Promise.allSettled([loadStats(), loadFaqs(), loadCandidates(), loadLogs()]);
     }
   } else if (res.status === 401) {
     showLogin('Invalid username or password.');

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moses-om.github.io/portfolio-dev/sitemap.xml

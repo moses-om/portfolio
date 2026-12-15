@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local AI Workbench &amp; Code Consolidator | Qwen 2.5 Coder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #080B11;
+      --bg-surface: #0E131F;
+      --bg-surface-elevated: #151C2E;
+      --bg-input: #101626;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(99, 102, 241, 0.45);
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+      --scrollbar-thumb: rgba(255, 255, 255, 0.42);
+      --scrollbar-track: transparent;
+      --primary: #6366F1;
+      --primary-hover: #4F46E5;
+      --primary-glow: rgba(99, 102, 241, 0.25);
+      --accent: #10B981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ══ TOPBAR ══ */
+    header.topbar {
+      height: 56px;
+      background: rgba(14, 19, 31, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 50;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #6366F1, #10B981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .brand-badge svg {
+      width: 18px;
+      height: 18px;
+      fill: #FFFFFF;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      color: var(--text-subtle);
+      font-weight: 400;
+      font-size: 0.8rem;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.8rem;
+    }
+
+    .ollama-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .status-dot.connected {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .model-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+    }
+
+    .model-selector-wrap select {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .top-action-btn {
+      padding: 6px 12px;
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .top-action-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-active);
+    }
+
+    /* ══ MAIN WORKSPACE ══ */
+    .app-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    /* ══ CONSOLIDATOR DRAWER (LEFT PANEL) ══ */
+    .consolidator-pane {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .pane-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pane-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .source-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .source-btn {
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-btn.active, .source-btn:hover {
+      background: var(--bg-surface-elevated);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    .section-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .section-select:focus {
+      border-color: var(--primary);
+    }
+
+    .range-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .num-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      outline: none;
+      width: 100%;
+    }
+
+    .num-input:focus {
+      border-color: var(--primary);
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mode-pill {
+      padding: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .mode-pill.active {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.12);
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+
+    .mode-pill-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-pill-desc {
+      font-size: 0.7rem;
+      color: var(--text-subtle);
+      line-height: 1.3;
+    }
+
+    .preview-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      height: 180px;
+      overflow: auto;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #CBD5E1;
+      white-space: pre;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+    }
+
+    .stats-row span strong {
+      color: var(--accent);
+    }
+
+    .action-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 2px 10px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px var(--primary-glow);
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-active);
+    }
+
+    /* ══ CHAT VIEW (RIGHT PANEL) ══ */
+    .chat-pane {
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      height: 52px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .preset-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-pill {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-pill:hover, .preset-pill.active {
+      color: #FFFFFF;
+      background: var(--bg-surface-elevated);
+      border-color: var(--primary);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .message-card {
+      display: flex;
+      gap: 14px;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .avatar-box {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .avatar-user {
+      background: #2563EB;
+      color: #FFFFFF;
+    }
+
+    .avatar-ai {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .message-content {
+      flex: 1;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #E2E8F0;
+    }
+
+    .message-content p {
+      margin-bottom: 10px;
+    }
+
+    .message-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .message-content pre {
+      background: #06080D;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 12px 0;
+      position: relative;
+    }
+
+    .message-content code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .message-content pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .speed-metrics-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+      margin-top: 8px;
+      background: var(--bg-surface);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ══ CHAT INPUT COMPONENT ══ */
+    .chat-input-area {
+      padding: 16px 24px 20px;
+      background: rgba(14, 19, 31, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .input-container {
+      max-width: 880px;
+      margin: 0 auto;
+      position: relative;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .input-container:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .attached-context-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      margin: 8px 12px 0;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: #C7D2FE;
+    }
+
+    .attached-context-pill.visible {
+      display: inline-flex;
+    }
+
+    .context-remove-btn {
+      background: transparent;
+      border: none;
+      color: #C7D2FE;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-left: 4px;
+    }
+
+    .chat-textarea {
+      width: 100%;
+      min-height: 52px;
+      max-height: 180px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      padding: 14px 60px 14px 16px;
+      resize: none;
+      line-height: 1.45;
+    }
+
+    .send-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .send-btn:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .send-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .input-hint {
+      max-width: 880px;
+      margin: 8px auto 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+    }
+
+    /* Modal / Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-active);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      transform: translateY(10px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Scrollbars */
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.58);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          Offline AI Workbench
+          <span class="brand-sub">Local Qwen 2.5 Coder</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-group">
+      <div class="ollama-status-pill">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusLabel">Checking Ollama...</span>
+      </div>
+
+      <div class="model-selector-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+        </svg>
+        <select id="modelSelect">
+          <option value="qwen2.5-coder:7b" selected>qwen2.5-coder:7b</option>
+        </select>
+      </div>
+
+      <button class="top-action-btn" id="reconnectBtn" title="Test connection to Ollama at http://127.0.0.1:11434">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+        Ping Ollama
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ MAIN LAYOUT ══ -->
+  <main class="app-workspace">
+
+    <!-- ══ CONSOLIDATOR DRAWER ══ -->
+    <aside class="consolidator-pane">
+      <div class="pane-header">
+        <div class="pane-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          Code Consolidator
+        </div>
+        <span style="font-size: 0.72rem; color: var(--accent); font-family: var(--font-mono);">Offline Optimizer</span>
+      </div>
+
+      <div class="pane-body">
+        <!-- Target File -->
+        <div class="form-group">
+          <label class="form-label">Active Workspace File</label>
+          <div class="source-buttons">
+            <button class="source-btn active" id="btnFileIndex" onclick="switchFile('index.html')">index.html</button>
+            <button class="source-btn" id="btnFileServer" onclick="switchFile('server.js')">server.js</button>
+            <button class="source-btn" id="btnFileCustom" onclick="openFilePicker()">+ Browse</button>
+            <input type="file" id="filePickerInput" style="display: none;" onchange="handleCustomFileUpload(event)" />
+          </div>
+        </div>
+
+        <!-- Section Quick Picker -->
+        <div class="form-group">
+          <label class="form-label">
+            <span>Pre-Mapped Section</span>
+            <span id="lineCountBadge" style="font-family: var(--font-mono); color: var(--text-subtle);">12,306 lines</span>
+          </label>
+          <select class="section-select" id="sectionSelect" onchange="onSectionChange()">
+            <option value="all">Entire Document (12,306 lines)</option>
+            <option value="styles">Lines 120-5921: Stylesheets & CSS Tokens</option>
+            <option value="header">Lines 5922-5993: Navigation Header & Brand</option>
+            <option value="projectview">Lines 5994-6030: #projectView (Detail View)</option>
+            <option value="allprojects">Lines 6031-6180: #allProjectsView (Catalog)</option>
+            <option value="hero">Lines 6181-6279: Hero Section</option>
+            <option value="about">Lines 6280-6413: About & Background</option>
+            <option value="skills">Lines 6414-6893: Skills & Tools Marquee</option>
+            <option value="projects" selected>Lines 6894-7558: Projects & Production Work</option>
+            <option value="experience">Lines 7559-7724: Consulting & Experience</option>
+            <option value="research">Lines 7725-7893: Publications & Research</option>
+            <option value="contact">Lines 7894-7990: Contact & Socials</option>
+            <option value="scripts">Lines 7997-12306: Navigation Engine & Logic</option>
+            <option value="custom">Custom Line Range</option>
+          </select>
+        </div>
+
+        <!-- Line Range Inputs -->
+        <div class="form-group">
+          <label class="form-label">Line Boundary (Start — End)</label>
+          <div class="range-inputs">
+            <input type="number" class="num-input" id="rangeStart" value="6894" min="1" onchange="updateLineSelection()" />
+            <input type="number" class="num-input" id="rangeEnd" value="7558" min="1" onchange="updateLineSelection()" />
+          </div>
+        </div>
+
+        <!-- Compression / Consolidation Strategy -->
+        <div class="form-group">
+          <label class="form-label">Consolidation Strategy</label>
+          <div class="mode-pills">
+            <div class="mode-pill active" id="modeSkeleton" onclick="setMode('skeleton')">
+              <div class="mode-pill-title">
+                ⚡ Skeleton Map
+              </div>
+              <div class="mode-pill-desc">Compresses 2000+ lines into high-density outline (&lt;1.5k tokens).</div>
+            </div>
+            <div class="mode-pill" id="modeSlice" onclick="setMode('slice')">
+              <div class="mode-pill-title">
+                🎯 Clean Slice
+              </div>
+              <div class="mode-pill-desc">Extracts exact selected lines with line numbers.</div>
+            </div>
+            <div class="mode-pill" id="modeCss" onclick="setMode('css')">
+              <div class="mode-pill-title">
+                🎨 Tokens / CSS
+              </div>
+              <div class="mode-pill-desc">Extracts color palettes, :root vars & classes.</div>
+            </div>
+            <div class="mode-pill" id="modeJs" onclick="setMode('js')">
+              <div class="mode-pill-title">
+                ⚙️ Symbol Map
+              </div>
+              <div class="mode-pill-desc">Function signatures and routing listeners.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <span>Raw: <strong id="rawStats">664 lines</strong></span>
+          <span>Consolidated: <strong id="consStats">~112 lines</strong></span>
+          <span>Est. Tokens: <strong id="tokenStats">~420</strong></span>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-box" id="previewBox">Loading snippet...</div>
+
+        <!-- Action Row -->
+        <div class="action-btn-row">
+          <button class="btn-primary" onclick="injectIntoChat()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+            Attach to Chat
+          </button>
+          <button class="btn-secondary" onclick="copyConsolidated()">Copy</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ══ CHAT VIEW ══ -->
+    <section class="chat-pane">
+      <div class="chat-header">
+        <div class="preset-pills">
+          <span style="font-size: 0.76rem; color: var(--text-subtle); margin-right: 4px;">Task Preset:</span>
+          <button class="preset-pill active" onclick="setPreset('architect')">Web Architect</button>
+          <button class="preset-pill" onclick="setPreset('refactor')">Refactor &amp; Clean</button>
+          <button class="preset-pill" onclick="setPreset('debug')">Bug Hunter</button>
+          <button class="preset-pill" onclick="setPreset('explain')">Code Explainer</button>
+        </div>
+
+        <button class="btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="clearChat()">
+          Clear Chat
+        </button>
+      </div>
+
+      <!-- Messages Area -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="message-card">
+          <div class="avatar-box avatar-ai">AI</div>
+          <div class="message-content">
+            <p><strong>Welcome to your Local Offline AI Workbench!</strong></p>
+            <p>I am connected directly to your local <code>qwen2.5-coder:7b</code> running in Ollama (100% private and offline).</p>
+            <p><strong>Why this workbench is lightning fast:</strong></p>
+            <ul>
+              <li><strong>Zero CPU Context Choke:</strong> Use the <strong>Code Consolidator</strong> on the left to slice or skeletonize massive files like <code>index.html</code> (12,306 lines) down to compact token bundles.</li>
+              <li><strong>Live SSE Streaming:</strong> Responses stream word-by-word instantly without waiting for completion.</li>
+            </ul>
+            <p>Select a section on the left and click <strong>"Attach to Chat"</strong> to begin!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input-area">
+        <div class="input-container">
+          <div class="attached-context-pill" id="contextPill">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span id="contextPillText">Attached: index.html (Lines 6894–7558, Skeleton)</span>
+            <button class="context-remove-btn" onclick="removeAttachedContext()" title="Remove attached code">×</button>
+          </div>
+
+          <textarea
+            class="chat-textarea"
+            id="chatInput"
+            placeholder="Ask Qwen about your code, request edits, or ask architectural questions (Press Enter to send, Shift+Enter for new line)..."
+            rows="1"
+            onkeydown="handleTextareaKey(event)"
+          ></textarea>
+
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send prompt">
+            <svg viewBox="0 0 24 24">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="input-hint">
+          <span>Ollama API: <code style="color: var(--accent);">http://localhost:11434</code></span>
+          <span>Tip: Small prompt context = 10x faster first token on CPU</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">Code copied to clipboard!</div>
+
+  <script>
+    /* ══════════════════════════════════════════════════════════
+       LOCAL AI WORKBENCH & CODE CONSOLIDATOR LOGIC
+       ══════════════════════════════════════════════════════════ */
+
+    const OLLAMA_BASE = 'http://127.0.0.1:11434';
+    let activeModel = 'qwen2.5-coder:7b';
+    let isConnected = false;
+    let isGenerating = false;
+    let activeFile = 'index.html';
+    let fileContent = '';
+    let fileLines = [];
+    let consolidatedText = '';
+    let attachedSnippet = '';
+    let attachedSnippetLabel = '';
+    let activeMode = 'skeleton';
+
+    // System prompt presets
+    const PRESETS = {
+      architect: "You are an elite principal web engineer and software architect. Analyze the provided code with high technical precision. Focus on structural integrity, performance, modularity, and Kilimani design standards. Be concise, direct, and provide production-ready solutions.",
+      refactor: "You are a code refactoring specialist. Clean, simplify, and optimize the provided code snippet. Remove redundant patterns, improve readability, and preserve exact functionality with zero breaking changes.",
+      debug: "You are a senior bug detection and security expert. Analyze the provided code for runtime bugs, race conditions, CSS layout glitches, and logic errors. Explain the root cause and provide the exact fix.",
+      explain: "You are an expert developer and technical instructor. Clearly explain the architecture, design decisions, and data flow of the provided code in plain, professional terms."
+    };
+    let currentSystemPrompt = PRESETS.architect;
+
+    // Pre-mapped section indices for index.html (12,306 lines)
+    const SECTION_MAP = {
+      all: [1, 12306],
+      styles: [120, 5921],
+      header: [5922, 5993],
+      projectview: [5994, 6030],
+      allprojects: [6031, 6180],
+      hero: [6181, 6279],
+      about: [6280, 6413],
+      skills: [6414, 6893],
+      projects: [6894, 7558],
+      experience: [7559, 7724],
+      research: [7725, 7893],
+      contact: [7894, 7990],
+      scripts: [7997, 12306]
+    };
+
+    // Chat history state
+    let chatHistory = [];
+
+    // Init on load
+    window.addEventListener('DOMContentLoaded', () => {
+      checkOllamaHealth();
+      loadActiveFile('index.html');
+      setInterval(checkOllamaHealth, 15000);
+      document.getElementById('reconnectBtn').addEventListener('click', checkOllamaHealth);
+    });
+
+    /* ══ OLLAMA HEALTH & MODEL DETECTION ══ */
+    async function checkOllamaHealth() {
+      const statusDot = document.getElementById('statusDot');
+      const statusLabel = document.getElementById('statusLabel');
+      try {
+        const res = await fetch(`${OLLAMA_BASE}/api/tags`, { method: 'GET' });
+        if (res.ok) {
+          const data = await res.json();
+          isConnected = true;
+          statusDot.className = 'status-dot connected';
+          statusLabel.textContent = 'Ollama Online';
+
+          // Populate models dropdown
+          const modelSelect = document.getElementById('modelSelect');
+          if (data.models && data.models.length > 0) {
+            modelSelect.replaceChildren();
+            data.models.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m.name;
+              opt.textContent = m.name;
+              if (m.name.includes('qwen2.5-coder')) opt.selected = true;
+              modelSelect.appendChild(opt);
+            });
+            activeModel = modelSelect.value;
+          }
+          return;
+        }
+      } catch (err) {
+        // failed
+      }
+      isConnected = false;
+      statusDot.className = 'status-dot';
+      statusLabel.textContent = 'Ollama Offline';
+    }
+
+    document.getElementById('modelSelect').addEventListener('change', (e) => {
+      activeModel = e.target.value;
+    });
+
+    /* ══ FILE LOADING & CONSOLIDATION ══ */
+    async function loadActiveFile(filename) {
+      activeFile = filename;
+      try {
+        const res = await fetch(`/api/offline/file?file=${filename}`);
+        if (res.ok) {
+          const data = await res.json();
+          fileContent = data.content;
+          fileLines = fileContent.split('\n');
+          document.getElementById('lineCountBadge').textContent = `${fileLines.length.toLocaleString()} lines`;
+          onSectionChange();
+          return;
+        }
+      } catch (e) {
+        // Fallback: Fetch index.html directly from root if /api/offline/file not yet loaded
+        try {
+          const fallbackRes = await fetch(`/${filename}`);
+          if (fallbackRes.ok) {
+            fileContent = await fallbackRes.text();
+            fileLines = fileContent.split('\n');
+            document.getElementById('lineCountBadge').textContent = `${fileLines.length.toLocaleString()} lines`;
+            onSectionChange();
+            return;
+          }
+        } catch (fErr) {}
+      }
+
+      // If opening purely as file:/// without server, give friendly mock data
+      fileContent = "<!-- Standalone fallback loaded. Drag and drop any file or select above -->\n<section id=\"projects\">\n  <div class=\"projects-title-container\">\n    <h2 class=\"section-title\">Analytics & Intelligence Systems</h2>\n  </div>\n  <div class=\"projects-grid\">\n    <div class=\"project-card\" data-cat=\"bi\">\n      <h3>Ashesi University Benchmarking System</h3>\n    </div>\n  </div>\n</section>";
+      fileLines = fileContent.split('\n');
+      onSectionChange();
+    }
+
+    function switchFile(filename) {
+      document.getElementById('btnFileIndex').classList.toggle('active', filename === 'index.html');
+      document.getElementById('btnFileServer').classList.toggle('active', filename === 'server.js');
+      document.getElementById('btnFileCustom').classList.toggle('active', filename !== 'index.html' && filename !== 'server.js');
+      loadActiveFile(filename);
+    }
+
+    function openFilePicker() {
+      document.getElementById('filePickerInput').click();
+    }
+
+    function handleCustomFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        fileContent = ev.target.result;
+        fileLines = fileContent.split('\n');
+        activeFile = file.name;
+        document.getElementById('btnFileCustom').textContent = file.name;
+        document.getElementById('btnFileIndex').classList.remove('active');
+        document.getElementById('btnFileServer').classList.remove('active');
+        document.getElementById('btnFileCustom').classList.add('active');
+        document.getElementById('lineCountBadge').textContent = `${fileLines.length.toLocaleString()} lines`;
+        document.getElementById('rangeStart').value = 1;
+        document.getElementById('rangeEnd').value = fileLines.length;
+        processConsolidation();
+      };
+      reader.readAsText(file);
+    }
+
+    function onSectionChange() {
+      const secKey = document.getElementById('sectionSelect').value;
+      if (secKey in SECTION_MAP) {
+        const [start, end] = SECTION_MAP[secKey];
+        document.getElementById('rangeStart').value = start;
+        document.getElementById('rangeEnd').value = Math.min(end, fileLines.length || end);
+      }
+      processConsolidation();
+    }
+
+    function updateLineSelection() {
+      document.getElementById('sectionSelect').value = 'custom';
+      processConsolidation();
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      document.querySelectorAll('.mode-pill').forEach(el => el.classList.remove('active'));
+      const activeEl = document.getElementById(`mode${mode.charAt(0).toUpperCase() + mode.slice(1)}`);
+      if (activeEl) activeEl.classList.add('active');
+      processConsolidation();
+    }
+
+    /* ══ CONSOLIDATION ENGINES ══ */
+    function processConsolidation() {
+      const start = Math.max(1, parseInt(document.getElementById('rangeStart').value || '1', 10));
+      const end = Math.min(fileLines.length || 12306, parseInt(document.getElementById('rangeEnd').value || '12306', 10));
+      
+      const rawSlice = fileLines.slice(start - 1, end);
+      const rawCount = rawSlice.length;
+
+      let result = '';
+
+      if (activeMode === 'skeleton') {
+        // MODE A: SKELETON OUTLINE
+        // Keeps tags with id, class, data attributes, headings, buttons. Strips long paths, inner text, repetitive items.
+        const outputLines = [];
+        let inSvg = false;
+
+        for (let i = 0; i < rawSlice.length; i++) {
+          const line = rawSlice[i];
+          const lineNum = start + i;
+          const trimmed = line.trim();
+
+          if (trimmed.includes('<svg')) {
+            inSvg = true;
+            outputLines.push(`/* L${lineNum} */ ${trimmed.replace(/>.*$/, '> <path ... /> </svg>')}`);
+            continue;
+          }
+          if (inSvg) {
+            if (trimmed.includes('</svg>')) inSvg = false;
+            continue;
+          }
+
+          // Strip big data blobs / long inline styles
+          let cleanLine = line.replace(/d="[^"]{20,}"/g, 'd="..."');
+          if (cleanLine.match(/<section|<article|<header|<footer|<h[1-6]|<nav|<button|<div class="project-card"|id="[^"]+"|class="[^"]+"|function\s+\w+|const\s+\w+\s*=/)) {
+            outputLines.push(`/* L${lineNum} */ ${cleanLine}`);
+          }
+        }
+        result = outputLines.slice(0, 350).join('\n');
+        if (outputLines.length > 350) {
+          result += `\n/* ... [Truncated for speed: +${outputLines.length - 350} remaining skeleton elements] ... */`;
+        }
+
+      } else if (activeMode === 'slice') {
+        // MODE B: CLEAN SLICE (With line numbering)
+        result = rawSlice.slice(0, 450).map((l, idx) => `/* L${start + idx} */ ${l}`).join('\n');
+        if (rawSlice.length > 450) {
+          result += `\n/* ... [Truncated for speed: +${rawSlice.length - 450} lines. Narrow line range for full depth] ... */`;
+        }
+
+      } else if (activeMode === 'css') {
+        // MODE C: CSS & TOKENS
+        const cssLines = [];
+        for (let i = 0; i < rawSlice.length; i++) {
+          const l = rawSlice[i];
+          if (l.includes('--') || l.match(/:root|\.project-|\.site-header|font-family|background|color/)) {
+            cssLines.push(`/* L${start + i} */ ${l.trim()}`);
+          }
+        }
+        result = cssLines.slice(0, 300).join('\n') || '/* No matching CSS tokens found in this slice */';
+
+      } else if (activeMode === 'js') {
+        // MODE D: SYMBOL MAP
+        const jsLines = [];
+        for (let i = 0; i < rawSlice.length; i++) {
+          const l = rawSlice[i];
+          if (l.match(/function\s+\w+|const\s+\w+\s*=\s*(async\s*)?\(|addEventListener|openProject|filterProjects/)) {
+            jsLines.push(`/* L${start + i} */ ${l.trim()}`);
+          }
+        }
+        result = jsLines.slice(0, 200).join('\n') || '/* No matching JavaScript symbols found in this slice */';
+      }
+
+      consolidatedText = result;
+      document.getElementById('previewBox').textContent = result || '// Empty selection';
+
+      const consLines = result.split('\n').length;
+      const estTokens = Math.round(result.length / 3.8);
+
+      document.getElementById('rawStats').textContent = `${rawCount.toLocaleString()} lines`;
+      document.getElementById('consStats').textContent = `~${consLines} lines`;
+      document.getElementById('tokenStats').textContent = `~${estTokens.toLocaleString()} tokens`;
+    }
+
+    function injectIntoChat() {
+      const start = document.getElementById('rangeStart').value;
+      const end = document.getElementById('rangeEnd').value;
+      const modeLabel = activeMode.toUpperCase();
+
+      attachedSnippet = consolidatedText;
+      attachedSnippetLabel = `${activeFile} (L${start}–L${end}, ${modeLabel})`;
+
+      document.getElementById('contextPillText').textContent = `Attached: ${attachedSnippetLabel}`;
+      document.getElementById('contextPill').classList.add('visible');
+
+      const chatInput = document.getElementById('chatInput');
+      chatInput.focus();
+      showToast(`Attached ${attachedSnippetLabel} to chat!`);
+    }
+
+    function removeAttachedContext() {
+      attachedSnippet = '';
+      attachedSnippetLabel = '';
+      document.getElementById('contextPill').classList.remove('visible');
+    }
+
+    function copyConsolidated() {
+      navigator.clipboard.writeText(consolidatedText).then(() => {
+        showToast('Consolidated code copied to clipboard!');
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* ══ CHAT PRESETS & STREAMING ══ */
+    function setPreset(presetKey) {
+      document.querySelectorAll('.preset-pill').forEach(el => el.classList.remove('active'));
+      event.target.classList.add('active');
+      currentSystemPrompt = PRESETS[presetKey] || PRESETS.architect;
+      showToast(`Preset switched: ${event.target.textContent}`);
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById('chatMessages').innerHTML = `
+        <div class="message-card">
+          <div class="avatar-box avatar-ai">AI</div>
+          <div class="message-content">
+            <p>Chat cleared. Ready for your next query.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleTextareaKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const chatInput = document.getElementById('chatInput');
+      const text = chatInput.value.trim();
+      if (!text && !attachedSnippet) return;
+      if (isGenerating) return;
+
+      if (!isConnected) {
+        alert("Cannot reach Ollama at http://127.0.0.1:11434. Please ensure Ollama is running!");
+        return;
+      }
+
+      // Build message payload with Smart Auto-Grounding
+      let fullUserPrompt = text;
+      let displayPrompt = text;
+
+      if (!attachedSnippet && fileLines.length > 0) {
+        // Automatic Topic & Section Detection in index.html
+        const lowerText = text.toLowerCase();
+        let matchedSectionKey = null;
+
+        if (lowerText.match(/publication|paper|research|writing|case stud|commentary|dpoe/i)) {
+          matchedSectionKey = 'research';
+        } else if (lowerText.match(/project|ashesi|ranking|dashboard|work|portfolio|simulation|bi & analytics|kobo/i)) {
+          matchedSectionKey = 'projects';
+        } else if (lowerText.match(/color|palette|font|style|css|theme|maroon|navy|gold|cream|background/i)) {
+          matchedSectionKey = 'styles';
+        } else if (lowerText.match(/hero|headline|intro|tagline|banner/i)) {
+          matchedSectionKey = 'hero';
+        } else if (lowerText.match(/about|bio|background|education|experience|career|consult/i)) {
+          matchedSectionKey = 'about';
+        } else if (lowerText.match(/skill|tool|spss|tableau|antigravity|excel|python|sql|marquee/i)) {
+          matchedSectionKey = 'skills';
+        } else if (lowerText.match(/scroll|navigation|navbar|topbar|back-scroll|header|menu|click-card|dual smooth/i)) {
+          matchedSectionKey = 'scripts';
+        }
+
+        if (matchedSectionKey && SECTION_MAP[matchedSectionKey]) {
+          const [start, end] = SECTION_MAP[matchedSectionKey];
+          const sliceLines = fileLines.slice(start - 1, Math.min(end, fileLines.length));
+          
+          // Clean & compress slice to keep prompt lean (<500 tokens)
+          const cleanSlice = sliceLines
+            .filter(l => !l.includes('d="M') && l.trim().length > 0)
+            .slice(0, 150)
+            .join('\n');
+
+          attachedSnippet = cleanSlice;
+          attachedSnippetLabel = `index.html (Lines ${start}–${end}, Section: ${matchedSectionKey.toUpperCase()})`;
+        }
+      }
+
+      if (attachedSnippet) {
+        fullUserPrompt = `[Context File: ${attachedSnippetLabel}]\n\`\`\`html\n${attachedSnippet}\n\`\`\`\n\nQuestion / Task: ${text || 'Analyze and review this code structure.'}\nPlease answer strictly based on the provided code context.`;
+        displayPrompt = `${text ? text + '\n\n' : ''}<div style="display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:4px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);font-size:0.72rem;font-family:var(--font-mono);color:#C7D2FE;">⚡ Grounded in: ${attachedSnippetLabel}</div>`;
+      }
+
+      // Render user message
+      appendMessage('user', displayPrompt);
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+
+      // Clear context pill once consumed
+      removeAttachedContext();
+
+      // Setup AI streaming message bubble
+      const aiCard = appendMessage('ai', 'Thinking...');
+      const contentEl = aiCard.querySelector('.message-content');
+      isGenerating = true;
+      document.getElementById('sendBtn').disabled = true;
+
+      // Prepare API call
+      const messagesPayload = [
+        { role: 'system', content: currentSystemPrompt },
+        ...chatHistory.slice(-6),
+        { role: 'user', content: fullUserPrompt }
+      ];
+
+      const startTime = performance.now();
+      let firstTokenTime = 0;
+      let fullResponseText = '';
+      let tokenCount = 0;
+
+      try {
+        const response = await fetch(`${OLLAMA_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: activeModel,
+            messages: messagesPayload,
+            stream: true,
+            keep_alive: "24h",
+            options: {
+              temperature: 0.2,
+              num_ctx: 3072,
+              num_thread: 4
+            }
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Ollama returned status ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        contentEl.replaceChildren();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            try {
+              const parsed = JSON.parse(line);
+              if (parsed.message && parsed.message.content) {
+                if (tokenCount === 0) {
+                  firstTokenTime = Math.round(performance.now() - startTime);
+                }
+                fullResponseText += parsed.message.content;
+                tokenCount++;
+                contentEl.innerHTML = renderMarkdown(fullResponseText);
+              }
+            } catch (pErr) {}
+          }
+        }
+
+        const totalTime = ((performance.now() - startTime) / 1000).toFixed(1);
+        const tokensPerSec = (tokenCount / (totalTime || 1)).toFixed(1);
+
+        // Append metrics badge
+        const badge = document.createElement('div');
+        badge.className = 'speed-metrics-badge';
+        badge.innerHTML = `⏱️ First token: <strong>${firstTokenTime}ms</strong> &bull; Total: <strong>${totalTime}s</strong> &bull; Speed: <strong>${tokensPerSec} t/s</strong>`;
+        contentEl.appendChild(badge);
+
+        // Save history
+        chatHistory.push({ role: 'user', content: fullUserPrompt });
+        chatHistory.push({ role: 'assistant', content: fullResponseText });
+
+      } catch (err) {
+        contentEl.innerHTML = `<span style="color: var(--danger);">Error: ${err.message}. Please check if Ollama is running.</span>`;
+      } finally {
+        isGenerating = false;
+        document.getElementById('sendBtn').disabled = false;
+      }
+    }
+
+    function appendMessage(role, html) {
+      const container = document.getElementById('chatMessages');
+      const card = document.createElement('div');
+      card.className = 'message-card';
+
+      if (role === 'user') {
+        card.innerHTML = `
+          <div class="avatar-box avatar-user">You</div>
+          <div class="message-content">${html}</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="avatar-box avatar-ai">AI</div>
+          <div class="message-content">${html}</div>
+        `;
+      }
+      container.appendChild(card);
+      container.scrollTop = container.scrollHeight;
+      return card;
+    }
+
+    // Lightweight markdown formatter for code & text
+    function renderMarkdown(text) {
+      let escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Code blocks ```lang\ncode\n```
+      escaped = escaped.replace(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g, (match, lang, code) => {
+        return `<pre><button class="copy-code-btn" onclick="copyCodeSnippet(this)">Copy</button><code>${code}</code></pre>`;
+      });
+
+      // Inline code
+      escaped = escaped.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+      // Bold & italics
+      escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+      // Newlines to breaks
+      return escaped.replace(/\n/g, '<br/>');
+    }
+
+    function copyCodeSnippet(btn) {
+      const pre = btn.parentElement;
+      const code = pre.querySelector('code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Localhost Control Hub &amp; Offline Service Launcher</title>
+  
+  <!-- Non-blocking Google Fonts with instant offline system font fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap">
+  </noscript>
+
+  <style>
+    :root {
+      --bg-base: #080B11;
+      --bg-surface: #0E131F;
+      --bg-surface-elevated: #151C2E;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-active: rgba(99, 102, 241, 0.4);
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+      --primary: #6366F1;
+      --primary-hover: #4F46E5;
+      --primary-glow: rgba(99, 102, 241, 0.25);
+      --accent: #10B981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #151C2E 0%, #080B11 70%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .hub-container {
+      max-width: 980px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* ══ HEADER ══ */
+    .hub-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid var(--border-active);
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: #A5B4FC;
+    }
+
+    .badge-network {
+      color: #34D399;
+      font-weight: 500;
+    }
+
+    .hub-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #FFFFFF 30%, #94A3B8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hub-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      line-height: 1.5;
+    }
+
+    /* ══ ACTIONS BAR ══ */
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 20px;
+    }
+
+    .status-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .status-dot-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .pulse-dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    }
+
+    .pulse-dot.checking {
+      background: var(--warning);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .host-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: #34D399;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .host-pill-btn:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .host-pill-btn.is-localhost {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.35);
+      color: #A5B4FC;
+    }
+
+    .host-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      border: none;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px var(--primary-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-active);
+    }
+
+    /* ══ SERVICES GRID ══ */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .service-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .service-card:hover {
+      border-color: var(--border-active);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.15);
+      background: var(--bg-surface-elevated);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-ai {
+      background: linear-gradient(135deg, #10B981, #059669);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .icon-web {
+      background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+    }
+
+    .icon-admin {
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.25);
+    }
+
+    .icon-api {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.25);
+    }
+
+    .service-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .service-info h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .service-info p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      margin-top: 4px;
+    }
+
+    .url-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #A5B4FC;
+    }
+
+    .card-arrow {
+      color: var(--text-subtle);
+      transition: transform 0.2s, color 0.2s;
+    }
+
+    .service-card:hover .card-arrow {
+      transform: translateX(4px);
+      color: var(--primary);
+    }
+
+    /* ══ FOOTER ══ */
+    .hub-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hub-footer code {
+      font-family: var(--font-mono);
+      color: #94A3B8;
+      background: var(--bg-surface);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ══ TOAST NOTIFICATION ══ */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-active);
+      color: var(--text-main);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px var(--primary-glow);
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ══ NOTIFICATION / POPUP ALERT BANNER ══ */
+    .hub-banner {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .hub-banner.show {
+      display: flex;
+    }
+
+    .hub-banner.danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .hub-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #FBBF24;
+    }
+
+    .hub-banner.danger .hub-banner-title {
+      color: #F87171;
+    }
+
+    .hub-banner-body {
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .hub-banner-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .hub-banner-link-btn {
+      padding: 6px 12px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: #A5B4FC;
+      font-size: 0.78rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hub-banner-link-btn:hover {
+      border-color: var(--border-active);
+      color: #FFFFFF;
+      background: rgba(99, 102, 241, 0.15);
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin-icon {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hub-container">
+
+    <!-- Header -->
+    <header class="hub-header">
+      <div class="badge-pill">
+        <span>⚡ LOCALHOST LAUNCHPAD</span>
+        <span style="opacity: 0.4;">&bull;</span>
+        <span class="badge-network" id="networkModeBadge">100% OFFLINE READY</span>
+      </div>
+      <h1 class="hub-title">Moses Portfolio &amp; AI Services</h1>
+      <p class="hub-desc">
+        Fast, one-click access to all active local development servers, private offline AI tooling, and governance consoles. Zero internet required.
+      </p>
+    </header>
+
+    <!-- Actions & Health Bar -->
+    <div class="actions-bar">
+      <div class="status-summary">
+        <div class="status-dot-wrap">
+          <div class="pulse-dot" id="globalDot"></div>
+          <span id="globalStatus">Probing local loopback services...</span>
+        </div>
+        <button class="host-pill-btn" id="hostToggleBtn" onclick="toggleHost()" title="Toggle loopback address (127.0.0.1 is recommended when offline to bypass DNS)">
+          <span class="host-indicator"></span>
+          <span id="hostLabel">Host: 127.0.0.1 (Offline-Safe)</span>
+        </button>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="recheckBtn" onclick="checkAllServices()">
+          <svg id="recheckIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Re-Check Status
+        </button>
+        <button class="btn btn-primary" id="openAllBtn" onclick="launchAllServices()">
+          <svg id="openAllIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Open All Services
+        </button>
+      </div>
+    </div>
+
+    <!-- Alert Banner (Pop-up blocker detection or Server offline) -->
+    <div class="hub-banner" id="hubBanner">
+      <div class="hub-banner-title" id="bannerTitle">
+        <span>⚠️ Pop-up Blocked by Chrome</span>
+      </div>
+      <div class="hub-banner-body" id="bannerBody">
+        Chrome blocked multiple tabs from opening at once.
+      </div>
+      <div class="hub-banner-links" id="bannerLinks"></div>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="services-grid">
+
+      <!-- 1. Offline AI Workbench -->
+      <a href="http://127.0.0.1:3001/offline/" target="_blank" class="service-card" id="card-ai">
+        <div class="card-top">
+          <div class="card-icon icon-ai">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="service-status-pill" id="status-ai">Checking...</div>
+        </div>
+        <div class="service-info">
+          <h3>Offline AI Workbench</h3>
+          <p>Local Qwen 2.5 Coder assistant with automatic index.html section consolidator &amp; live streaming.</p>
+        </div>
+        <div class="card-bottom">
+          <span class="url-tag" id="tag-ai">127.0.0.1:3001/offline/</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <!-- 2. Portfolio Main App -->
+      <a href="http://127.0.0.1:3001" target="_blank" class="service-card" id="card-portfolio">
+        <div class="card-top">
+          <div class="card-icon icon-web">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <div class="service-status-pill" id="status-portfolio">Checking...</div>
+        </div>
+        <div class="service-info">
+          <h3>Portfolio Main Application</h3>
+          <p>Full Kilimani production website with interactive analytics systems, project views, and MIRA chat.</p>
+        </div>
+        <div class="card-bottom">
+          <span class="url-tag" id="tag-portfolio">127.0.0.1:3001</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <!-- 3. MIRA Admin Console -->
+      <a href="http://127.0.0.1:3001/admin/" target="_blank" class="service-card" id="card-admin">
+        <div class="card-top">
+          <div class="card-icon icon-admin">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div class="service-status-pill" id="status-admin">Checking...</div>
+        </div>
+        <div class="service-info">
+          <h3>MIRA Governance Admin</h3>
+          <p>Review candidate queries, promote answers, inspect cache metrics, and manage FAQ variants.</p>
+        </div>
+        <div class="card-bottom">
+          <span class="url-tag" id="tag-admin">127.0.0.1:3001/admin/</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <!-- 4. Ollama Local Engine -->
+      <a href="http://127.0.0.1:11434" target="_blank" class="service-card" id="card-ollama">
+        <div class="card-top">
+          <div class="card-icon icon-api">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <div class="service-status-pill" id="status-ollama">Checking...</div>
+        </div>
+        <div class="service-info">
+          <h3>Ollama Engine Daemon</h3>
+          <p>Local GGUF model runner exposing OpenAI-compatible endpoints at port 11434.</p>
+        </div>
+        <div class="card-bottom">
+          <span class="url-tag" id="tag-ollama">127.0.0.1:11434</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="hub-footer">
+      <span>Command-line launcher: <code>launch-localhost.cmd</code></span>
+      <span>&bull;</span>
+      <span>Direct Hub URL: <code id="footerHubUrl">http://127.0.0.1:3001/hub</code></span>
+      <span>&bull;</span>
+      <span style="color: #34D399;">Loopback Bypass: Zero Internet Required</span>
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="hubToast">
+    <span id="toastText">Action completed</span>
+  </div>
+
+  <script>
+    // ═════════════════════════════════════════════════════════════════════
+    // OFFLINE LOOPBACK ARCHITECTURE
+    // When a PC has no internet (airplane mode / WiFi disconnected),
+    // Chromium and Windows fail on "localhost" (ERR_INTERNET_DISCONNECTED).
+    // Using numeric IPv4 loopback "127.0.0.1" bypasses DNS and works 100% offline.
+    // ═════════════════════════════════════════════════════════════════════
+    let activeHost = (window.location.hostname === 'localhost') ? 'localhost' : '127.0.0.1';
+
+    const SERVICE_DEFS = [
+      { id: 'ai', name: 'AI Workbench', port: 3001, path: '/offline/', probePath: '/offline/' },
+      { id: 'portfolio', name: 'Portfolio App', port: 3001, path: '', probePath: '/api/health' },
+      { id: 'admin', name: 'Admin Console', port: 3001, path: '/admin/', probePath: '/admin/' },
+      { id: 'ollama', name: 'Ollama Engine', port: 11434, path: '', probePath: '/' }
+    ];
+
+    let toastTimer = null;
+    function showToast(message, duration = 3000) {
+      const toast = document.getElementById('hubToast');
+      const toastText = document.getElementById('toastText');
+      if (!toast || !toastText) return;
+      toastText.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    function showBanner({ title, body, isDanger = false, links = [] }) {
+      const banner = document.getElementById('hubBanner');
+      const bTitle = document.getElementById('bannerTitle');
+      const bBody = document.getElementById('bannerBody');
+      const bLinks = document.getElementById('bannerLinks');
+      if (!banner) return;
+
+      banner.className = 'hub-banner show' + (isDanger ? ' danger' : '');
+      bTitle.innerHTML = title;
+      bBody.innerHTML = body;
+
+      if (links && links.length > 0) {
+        bLinks.innerHTML = links.map(l => 
+          `<a href="${l.url}" ${l.target === false ? '' : 'target="_blank"'} class="hub-banner-link-btn">${l.label} &rarr;</a>`
+        ).join('');
+      } else {
+        bLinks.replaceChildren();
+      }
+    }
+
+    function hideBanner() {
+      const banner = document.getElementById('hubBanner');
+      if (banner) banner.className = 'hub-banner';
+    }
+
+    function updateHostUI() {
+      const isLoopback = activeHost === '127.0.0.1';
+      const label = document.getElementById('hostLabel');
+      const toggleBtn = document.getElementById('hostToggleBtn');
+      if (label) {
+        label.textContent = isLoopback ? 'Host: 127.0.0.1 (Offline-Safe)' : 'Host: localhost';
+      }
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-localhost', !isLoopback);
+      }
+
+      SERVICE_DEFS.forEach(s => {
+        const card = document.getElementById(`card-${s.id}`);
+        const tag = document.getElementById(`tag-${s.id}`);
+        const url = `http://${activeHost}:${s.port}${s.path}`;
+        if (card) card.href = url;
+        if (tag) tag.textContent = `${activeHost}:${s.port}${s.path}`;
+      });
+
+      const footerUrl = document.getElementById('footerHubUrl');
+      if (footerUrl) footerUrl.textContent = `http://${activeHost}:3001/hub`;
+    }
+
+    function toggleHost() {
+      activeHost = (activeHost === '127.0.0.1') ? 'localhost' : '127.0.0.1';
+      updateHostUI();
+      showToast(`Switched active host to ${activeHost}`);
+      checkAllServices();
+    }
+
+    async function checkService(s) {
+      const pill = document.getElementById(`status-${s.id}`);
+      if (pill) {
+        pill.textContent = 'Probing...';
+        pill.style.color = 'var(--text-subtle)';
+      }
+
+      const probeUrl = `http://${activeHost}:${s.port}${s.probePath}`;
+
+      try {
+        await fetch(probeUrl, { mode: 'no-cors', signal: AbortSignal.timeout(1800) });
+        if (pill) {
+          pill.textContent = '● Online';
+          pill.style.color = 'var(--accent)';
+        }
+        return true;
+      } catch (err) {
+        // Automatic fallback: if probing localhost failed while offline, test 127.0.0.1 automatically
+        if (activeHost === 'localhost') {
+          try {
+            const fallbackUrl = `http://127.0.0.1:${s.port}${s.probePath}`;
+            await fetch(fallbackUrl, { mode: 'no-cors', signal: AbortSignal.timeout(1200) });
+            activeHost = '127.0.0.1';
+            updateHostUI();
+            if (pill) {
+              pill.textContent = '● Online';
+              pill.style.color = 'var(--accent)';
+            }
+            return true;
+          } catch (e2) {}
+        }
+
+        if (pill) {
+          pill.textContent = '○ Offline';
+          pill.style.color = 'var(--danger)';
+        }
+        return false;
+      }
+    }
+
+    async function checkAllServices() {
+      const globalDot = document.getElementById('globalDot');
+      const globalStatus = document.getElementById('globalStatus');
+      const recheckIcon = document.getElementById('recheckIcon');
+      
+      if (recheckIcon) recheckIcon.classList.add('spin-icon');
+      if (globalDot) globalDot.className = 'pulse-dot checking';
+      if (globalStatus) globalStatus.textContent = 'Probing local loopback services...';
+
+      const results = await Promise.all(SERVICE_DEFS.map(checkService));
+      const onlineCount = results.filter(Boolean).length;
+      const backendOnline = results[1]; // portfolio health check
+
+      if (recheckIcon) recheckIcon.classList.remove('spin-icon');
+
+      if (onlineCount === SERVICE_DEFS.length) {
+        if (globalDot) globalDot.className = 'pulse-dot';
+        if (globalStatus) globalStatus.textContent = `All ${SERVICE_DEFS.length} Local Services Online & Ready`;
+        hideBanner();
+      } else if (!backendOnline) {
+        if (globalDot) globalDot.className = 'pulse-dot offline';
+        if (globalStatus) globalStatus.textContent = `Node Backend Offline (Port 3001)`;
+        showBanner({
+          title: '⚡ Backend Server is Offline',
+          body: 'The Node server on port 3001 is not running yet. Run <code>launch-localhost.cmd</code> in your project directory or execute <code>node backend/server.js</code> in terminal.<br><br><strong>Offline Direct Files:</strong> If you do not wish to run the Node server, you can view the portfolio files directly in your browser:',
+          isDanger: true,
+          links: [
+            { label: 'Open Portfolio (index.html)', url: 'index.html', target: false },
+            { label: 'Open AI Workbench File', url: 'backend/public/offline/index.html', target: false }
+          ]
+        });
+      } else {
+        if (globalDot) globalDot.className = 'pulse-dot checking';
+        if (globalStatus) globalStatus.textContent = `${onlineCount} of ${SERVICE_DEFS.length} Services Online (${activeHost})`;
+      }
+    }
+
+    async function launchAllServices() {
+      const btn = document.getElementById('openAllBtn');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `
+          <svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+          </svg>
+          Opening Services...
+        `;
+      }
+      showToast(`🚀 Launching all services on ${activeHost}...`);
+
+      let backendLaunched = false;
+
+      // Method 1: Backend System Launcher (Bypasses Chrome's pop-up blocker completely via OS shell)
+      try {
+        const res = await fetch(`http://${activeHost}:3001/api/launcher/open-all`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ host: activeHost })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success) {
+            backendLaunched = true;
+            hideBanner();
+            showToast(`✨ Opened Portfolio, AI Workbench & Admin Console on ${activeHost}!`);
+          }
+        }
+      } catch (err) {
+        console.warn('[Hub Launcher] Backend system launcher unreachable, trying browser tabs fallback...', err);
+      }
+
+      // Method 2: Browser window.open Fallback (with Pop-up blocker detection & prompt)
+      if (!backendLaunched) {
+        const webServices = [
+          { name: 'Portfolio', url: `http://${activeHost}:3001` },
+          { name: 'AI Workbench', url: `http://${activeHost}:3001/offline/` },
+          { name: 'Admin Console', url: `http://${activeHost}:3001/admin/` }
+        ];
+
+        let blocked = false;
+        webServices.forEach((s, idx) => {
+          setTimeout(() => {
+            try {
+              const win = window.open(s.url, '_blank');
+              if (!win || win.closed || typeof win.closed === 'undefined') {
+                blocked = true;
+              }
+            } catch (e) {
+              blocked = true;
+            }
+
+            // On the last item, check if pop-ups were blocked
+            if (idx === webServices.length - 1) {
+              if (blocked) {
+                showBanner({
+                  title: '⚠️ Pop-up Blocked by Chrome',
+                  body: 'Google Chrome blocked multiple tabs from opening simultaneously from this page.<br><br><strong>To fix:</strong> Look at the right side of Chrome\'s address bar, click the <strong>Pop-up blocked (🚫)</strong> icon, and select <em>"Always allow pop-ups and redirects"</em>. Or click the direct buttons below:',
+                  isDanger: false,
+                  links: webServices.map(ws => ({ label: ws.name, url: ws.url }))
+                });
+                showToast('⚠️ Pop-ups blocked by Chrome. See instructions above.', 5000);
+              } else {
+                showToast('✨ All services opened in new tabs!');
+              }
+            }
+          }, idx * 100);
+        });
+      }
+
+      setTimeout(() => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }, 1200);
+    }
+
+    // Network connectivity events
+    function updateNetworkStatus() {
+      const badge = document.getElementById('networkModeBadge');
+      if (!badge) return;
+      if (navigator.onLine) {
+        badge.textContent = '100% OFFLINE READY';
+        badge.style.color = '#34D399';
+      } else {
+        badge.textContent = '✈️ OFFLINE MODE (LOOPBACK)';
+        badge.style.color = '#F59E0B';
+      }
+    }
+
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateNetworkStatus();
+      updateHostUI();
+      checkAllServices();
+    });
+  </script>
+</body>
+</html>

@@ -42,3 +42,52 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Large raw video assets (hosted externally via GitHub Releases to prevent git repository bloat)
+*.mp4
+*.webm
+*.mov
+
+.aider*
+
+# Separate projects, local security scripts & scratch artifacts
+aurum-ea/
+Fix-WindowsSecurity.bat
+Restore-WindowsSecurity.bat
+Restore-WindowsSecurity.ps1
+scratch/
+scratch_head_*.txt
+skills-lock.json
+
+# Raw survey datasets, Power BI binaries & personal/internal documents
+*.pbix
+*.xlsx
+EVIDENCE_REPORT*.md
+Kaggle_NFL_Big_Data_Bowl_2027_Strategy_And_Mentorship.md
+MAYHEM AT THE MARKET By Moses Omondi.pdf
+MIRA_DPOE_RESEARCH_PAPER_VETTING_REPORT.*
+MIRA_Intelligence_Revamped_Research_Paper-v4.pdf
+Relationshipanalysisofprofessionalcompetenciesstudentlearningoutcomes.pdf
+ashesi_fabric_ai_modernization_plan.md
+certification_plan_*.md
+certification_plan_*.pdf
+docs/
+generate_kimisagara_*.py
+
+# Personal LinkedIn banners & unused image drafts
+linkedin_banner_*.png
+Black Grey Sleek Scrapbook General Linkedin Banner.png
+beigeblacktechlinkedinbanner.png
+mosesblacknwhiteplusnoback.png
+chatpotter.*
+moses-avatar.webp
+moses-portrait.webp
+og-image.webp
+assets/kimisagara/
+data/research-papers.kimisagara-backup.json
+data/kimisagara/
+
+# Localhost launcher helpers
+launch-localhost.cmd
+launch-silent.vbs
+restart-localhost.ps1
+start-localhost-backend.ps1

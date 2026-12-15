@@ -9,8 +9,8 @@ const path = require('path');
 const { tokenize, jaccardSimilarity } = require('./cacheMatcher');
 const { recordCandidateStaged, recordCandidateRejected } = require('./metrics');
 
-const DATA_DIR = path.join(__dirname, '..', 'data');
-const SEEDS_DIR = path.join(DATA_DIR, 'seeds');
+const DATA_DIR = process.env.MIRA_DATA_DIR || path.join(__dirname, '..', 'data');
+const SEEDS_DIR = process.env.MIRA_SEEDS_DIR || path.join(__dirname, '..', 'data', 'seeds');
 
 const CANDIDATE_CACHE_PATH = path.join(DATA_DIR, 'candidate-cache.json');
 const CANDIDATE_SEED_PATH = path.join(SEEDS_DIR, 'candidate-baseline.json');
@@ -19,6 +19,9 @@ const PROMOTION_LOG_PATH = path.join(DATA_DIR, 'candidate-promotion-log.json');
 const PROMOTION_LOG_SEED_PATH = path.join(SEEDS_DIR, 'candidate-promotion-log-baseline.json');
 
 const CANDIDATE_SIMILARITY_THRESHOLD = 0.70;
+const MAX_CANDIDATE_ENTRIES = 1000;
+const MAX_CANDIDATE_QUERY_CHARS = 2000;
+const MAX_CANDIDATE_RESPONSE_CHARS = 6000;
 
 /**
  * Bootstraps a single runtime JSON file from its immutable baseline seed if missing or empty.
@@ -85,6 +88,7 @@ function bootstrapFile(runtimePath, seedPath, label) {
  * Executes bootstrap across all governance runtime stores.
  */
 function bootstrapGovernanceBaseline() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
   bootstrapFile(CANDIDATE_CACHE_PATH, CANDIDATE_SEED_PATH, 'Candidate Cache');
   bootstrapFile(PROMOTION_LOG_PATH, PROMOTION_LOG_SEED_PATH, 'Candidate Promotion Log');
 }
@@ -135,14 +139,17 @@ const UNKNOWN_PROMPT_PATTERNS = [
 /**
  * Loads current candidate entries from candidate-cache.json safely.
  */
-function loadCandidates() {
+function loadCandidates({ strict = false } = {}) {
   try {
     if (fs.existsSync(CANDIDATE_CACHE_PATH)) {
       const data = fs.readFileSync(CANDIDATE_CACHE_PATH, 'utf8');
       const parsed = JSON.parse(data);
-      return Array.isArray(parsed) ? parsed : [];
+      if (Array.isArray(parsed)) return parsed;
+      if (strict) throw new Error('candidate-cache.json does not contain an array.');
+      console.warn('[CandidateStore] Warning: candidate-cache.json does not contain an array.');
     }
   } catch (err) {
+    if (strict) throw err;
     console.warn('[CandidateStore] Warning: Could not read candidate-cache.json:', err.message);
   }
   return [];
@@ -152,10 +159,19 @@ function loadCandidates() {
  * Saves candidate entries to candidate-cache.json safely.
  */
 function saveCandidates(candidates) {
+  const tempPath = `${CANDIDATE_CACHE_PATH}.tmp.${process.pid}.${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
   try {
-    fs.writeFileSync(CANDIDATE_CACHE_PATH, JSON.stringify(candidates, null, 2), 'utf8');
+    fs.writeFileSync(tempPath, JSON.stringify(candidates, null, 2), 'utf8');
+    fs.renameSync(tempPath, CANDIDATE_CACHE_PATH);
   } catch (err) {
-    console.warn('[CandidateStore] Warning: Could not write to candidate-cache.json:', err.message);
+    if (fs.existsSync(tempPath)) {
+      try {
+        fs.unlinkSync(tempPath);
+      } catch (cleanupError) {
+        console.error('[CandidateStore] Failed to remove incomplete cache write:', cleanupError.message);
+      }
+    }
+    throw err;
   }
 }
 
@@ -165,6 +181,13 @@ function saveCandidates(candidates) {
 function validateCandidateSafety(query, responseText) {
   if (!query || typeof query !== 'string' || !responseText || typeof responseText !== 'string') {
     return { safe: false, reason: 'Empty query or response text' };
+  }
+
+  if (query.length > MAX_CANDIDATE_QUERY_CHARS) {
+    return { safe: false, reason: `Query exceeds the ${MAX_CANDIDATE_QUERY_CHARS}-character staging limit` };
+  }
+  if (responseText.length > MAX_CANDIDATE_RESPONSE_CHARS) {
+    return { safe: false, reason: `Response exceeds the ${MAX_CANDIDATE_RESPONSE_CHARS}-character staging limit` };
   }
 
   const cleanQuery = query.trim();
@@ -209,7 +232,7 @@ function validateCandidateSafety(query, responseText) {
  * Stages a clean Gemini response into candidate-cache.json if safe.
  * Updates usage count if duplicate match is found.
  */
-function stageCandidate(query, responseText, modelUsed = 'gemini-3.6-flash') {
+function stageCandidate(query, responseText, modelUsed = 'gemini-3.8-flash') {
   try {
     const validation = validateCandidateSafety(query, responseText);
     if (!validation.safe) {
@@ -218,7 +241,7 @@ function stageCandidate(query, responseText, modelUsed = 'gemini-3.6-flash') {
       return { staged: false, reason: validation.reason };
     }
 
-    const candidates = loadCandidates();
+    const candidates = loadCandidates({ strict: true });
     const queryTokens = tokenize(query, true);
 
     // Duplicate Check using Jaccard Similarity
@@ -248,6 +271,13 @@ function stageCandidate(query, responseText, modelUsed = 'gemini-3.6-flash') {
       recordCandidateStaged();
       console.log(`[CandidateStore] Candidate updated (usageCount: ${cand.usageCount}, id: ${cand.id})`);
       return { staged: true, action: 'updated', candidateId: cand.id };
+    }
+
+    if (candidates.length >= MAX_CANDIDATE_ENTRIES) {
+      recordCandidateRejected();
+      const reason = `Candidate cache reached its ${MAX_CANDIDATE_ENTRIES}-record staging limit`;
+      console.warn(`[CandidateStore] Candidate not staged: ${reason}.`);
+      return { staged: false, reason };
     }
 
     // Create new candidate
@@ -280,6 +310,9 @@ function stageCandidate(query, responseText, modelUsed = 'gemini-3.6-flash') {
 }
 
 module.exports = {
+  MAX_CANDIDATE_ENTRIES,
+  MAX_CANDIDATE_QUERY_CHARS,
+  MAX_CANDIDATE_RESPONSE_CHARS,
   loadCandidates,
   validateCandidateSafety,
   stageCandidate,

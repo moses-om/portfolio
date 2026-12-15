@@ -11,7 +11,7 @@
       "analysis",
       "skills"
     ],
-    "answer": "Moses acquired his data analysis skills through a combination of formal academic coursework, hands-on professional consulting, industry job simulations, and targeted certifications.\n\nHere is how his technical skillset was built:\n\n* **Academic Foundation:** Alongside his Bachelor of Arts in Management at Southern New Hampshire University (SNHU / Kepler), he completed parallel coursework in data analytics and Business Intelligence (BI) tools.\n* **Applied Professional Experience:** He refined his core analytics capabilities through practical execution in professional roles—such as building SQL, Python, and SPSS data pipelines at The Education Collaborative, and designing live REST API-driven Power BI dashboards for Ashesi University.\n* **Industry Simulations & Certifications:** He gained exposure to enterprise analytics practices by completing virtual job simulations with PwC, Deloitte, and Accenture. He continues to expand his expertise through active certifications, including Microsoft's PL-300 (Power BI Data Analyst) and the IBM Data Engineering Professional Certificate.\n\nFor a complete breakdown of his toolstack and certifications, feel free to explore the **#skills** section of his portfolio.",
+    "answer": "Moses acquired his data analysis skills through a combination of formal academic coursework, hands-on professional consulting, industry job simulations, and targeted certifications.\n\nHere is how his technical skillset was built:\n\n* **Academic Foundation:** Alongside his Bachelor of Arts in Business Management at Southern New Hampshire University (SNHU / Kepler), he completed parallel coursework in data analytics and Business Intelligence (BI) tools.\n* **Applied Professional Experience:** He refined his core analytics capabilities through practical execution in professional roles—such as building SQL, Python, and SPSS data pipelines at The Education Collaborative, and designing live REST API-driven Power BI dashboards for Ashesi University.\n* **Industry Simulations & Certifications:** He gained exposure to enterprise analytics practices by completing virtual job simulations with PwC, Deloitte, and Accenture. He continues to expand his expertise through active certifications, including Microsoft's PL-300 (Power BI Data Analyst) and the IBM Data Engineering Professional Certificate.\n\nFor a complete breakdown of his toolstack and certifications, feel free to explore the **#skills** section of his portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,
@@ -53,7 +53,7 @@
       "educational",
       "background"
     ],
-    "answer": "Moses holds a **Bachelor of Arts in Management (Logistics & Operations)** from **Southern New Hampshire University (SNHU)**, completed via Kepler in Kigali, Rwanda (2020 — 2023). \n\nKey highlights of his educational background include:\n\n* **Core Focus:** Organizational leadership, strategic management, market analysis, HRM, and logistics & project management.\n* **Analytics Integration:** Completed parallel coursework in data analytics and Business Intelligence tools during his studies.\n* **Leadership:** Served as a member of the SNHU Student Leadership (Student Engagement Council).\n\nYou can explore his career and academic timeline in the **#experience** section.",
+    "answer": "Moses holds a **Bachelor of Arts in Business Management (Logistics & Operations)** from **Southern New Hampshire University (SNHU)**, completed via Kepler in Kigali, Rwanda (2020 — 2023). \n\nKey highlights of his educational background include:\n\n* **Core Focus:** Organizational leadership, strategic management, market analysis, HRM, and logistics & project management.\n* **Analytics Integration:** Completed parallel coursework in data analytics and Business Intelligence tools during his studies.\n* **Leadership:** Served as a member of the SNHU Student Leadership (Student Engagement Council).\n\nYou can explore his career and academic timeline in the **#experience** section.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,
@@ -194,7 +194,7 @@
       "research",
       "project"
     ],
-    "answer": "Partnering with Moses on a research project brings a strong combination of quantitative rigor, data engineering capabilities, and a proven track record of published academic and strategic research. \n\nKey reasons to collaborate with him include:\n\n* **Proven Track Record of Publication:** Moses has authored published papers and case studies available on **ResearchGate** and **SSRN**, covering higher education outcome analytics, healthcare reimbursement strategies, and logistics optimization.\n* **Rigorous Quantitative Analysis:** He brings hands-on expertise in descriptive and inferential statistics (SPSS, Python, SQL, Excel), hypothesis testing, and regression analysis—such as analyzing quantitative dataset metrics across 500+ student records for institutional research.\n* **End-to-End Field Data Systems:** Beyond statistical analysis, Moses can build the data infrastructure for primary research. He designs validated survey tools (e.g., KoboToolbox with skip logic and calculated scoring) and connects them via APIs to real-time analysis dashboards.\n* **Strategic & Applied Focus:** Grounded in his degree in Management (Logistics & Operations), he excels at translating complex statistical findings into actionable policy recommendations, executive reports, and strategic intelligence.\n\nYou can view his published papers and case studies directly in the `#research` section.",
+    "answer": "Partnering with Moses on a research project brings a strong combination of quantitative rigor, data engineering capabilities, and a proven track record of published academic and strategic research. \n\nKey reasons to collaborate with him include:\n\n* **Proven Track Record of Publication:** Moses has authored published papers and case studies available on **ResearchGate** and **SSRN**, covering higher education outcome analytics, healthcare reimbursement strategies, and logistics optimization.\n* **Rigorous Quantitative Analysis:** He brings hands-on expertise in descriptive and inferential statistics (SPSS, Python, SQL, Excel), hypothesis testing, and regression analysis—such as analyzing quantitative dataset metrics across 500+ student records for institutional research.\n* **End-to-End Field Data Systems:** Beyond statistical analysis, Moses can build the data infrastructure for primary research. He designs validated survey tools (e.g., KoboToolbox with skip logic and calculated scoring) and connects them via APIs to real-time analysis dashboards.\n* **Strategic & Applied Focus:** Grounded in his degree in Business Management (Logistics & Operations), he excels at translating complex statistical findings into actionable policy recommendations, executive reports, and strategic intelligence.\n\nYou can view his published papers and case studies directly in the `#research` section.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,
@@ -216,7 +216,7 @@
       "engineering",
       "team"
     ],
-    "answer": "Moses brings a combination of end-to-end Business Intelligence expertise, practical data engineering capabilities, and a strategic management background. He excels at designing analytics systems that eliminate manual overhead and turn raw data into executive decision tools.\n\nHere is what he would bring to a team:\n\n* **Automated BI & API Integration:** Proven experience building direct pipeline integrations, such as connecting KoboToolbox REST APIs directly into Power BI Service to achieve 100% automated refreshes without manual exports (as demonstrated in his engagement with Ashesi University).\n* **Data Engineering & Pipeline Foundations:** Hands-on experience with SQL schema design, Python (Pandas) for data cleaning and validation, ETL workflows, and statistical tools like SPSS.\n* **Advanced Analytics & DAX Modeling:** Proficiency in complex DAX (dynamic KPI scoring, `RANKX`, time intelligence functions), Row-Level Security (RLS), and deploying scalable models to Power BI Service.\n* **Strategic Business Alignment:** Holding a US-accredited BA in Management, Moses understands stakeholder dynamics and operational workflows. He previously consolidated strategic progress tracking for the EA Hub into an RDBMS dashboard, reducing reporting preparation time by ~80%.\n* **Applied AI & Modern Tooling:** Strong focus on orchestrating AI models (Gemini, Claude, NotebookLM) and agentic workflows to streamline data operations and analytics deployment.\n\nTo review specific architectures and case studies, feel free to check out the **#projects** section.",
+    "answer": "Moses brings a combination of end-to-end Business Intelligence expertise, practical data engineering capabilities, and a strategic management background. He excels at designing analytics systems that eliminate manual overhead and turn raw data into executive decision tools.\n\nHere is what he would bring to a team:\n\n* **Automated BI & API Integration:** Proven experience building direct pipeline integrations, such as connecting KoboToolbox REST APIs directly into Power BI Service to achieve 100% automated refreshes without manual exports (as demonstrated in his engagement with Ashesi University).\n* **Data Engineering & Pipeline Foundations:** Hands-on experience with SQL schema design, Python (Pandas) for data cleaning and validation, ETL workflows, and statistical tools like SPSS.\n* **Advanced Analytics & DAX Modeling:** Proficiency in complex DAX (dynamic KPI scoring, `RANKX`, time intelligence functions), Row-Level Security (RLS), and deploying scalable models to Power BI Service.\n* **Strategic Business Alignment:** Holding a US-accredited BA in Business Management, Moses understands stakeholder dynamics and operational workflows. He previously consolidated strategic progress tracking for the EA Hub into an RDBMS dashboard, reducing reporting preparation time by ~80%.\n* **Applied AI & Modern Tooling:** Strong focus on orchestrating AI models (Gemini, Claude, NotebookLM) and agentic workflows to streamline data operations and analytics deployment.\n\nTo review specific architectures and case studies, feel free to check out the **#projects** section.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,
@@ -365,7 +365,7 @@
       "different",
       "others"
     ],
-    "answer": "What sets Moses apart is his ability to bridge **high-level business strategy** with **end-to-end data engineering and analytics**. Rather than focusing solely on isolated dashboards or raw code, he designs holistic systems that translate complex operational data into actionable executive intelligence.\n\nKey differentiators include:\n\n* **Dual Management & Technical Foundation:** Holding a degree in Management (Logistics & Operations) from SNHU alongside advanced technical skills in Power BI, SQL, DAX, and Python, Moses understands both the operational realities of leadership and the data architecture required to solve them.\n* **Production-Grade Automation:** He builds automated, zero-manual-export data pipelines—such as connecting survey APIs (KoboToolbox REST API) directly into Power BI Service with dynamic DAX scoring and Row-Level Security.\n* **Applied AI & Modern Tooling:** Moses actively integrates frontier AI tools, agentic workflows, and prompt engineering into his data workflows—even engineering privacy-first local tools like the ChatGPT Chat Porter.\n* **Systems Thinking & Rigorous Research:** His work is backed by published quantitative research (featured on ResearchGate and SSRN), emphasizing data integrity, statistical validity, and feedback loops.\n\nYou can explore specific examples of his work in the **#projects** or **#skills** sections.",
+    "answer": "What sets Moses apart is his ability to bridge **high-level business strategy** with **end-to-end data engineering and analytics**. Rather than focusing solely on isolated dashboards or raw code, he designs holistic systems that translate complex operational data into actionable executive intelligence.\n\nKey differentiators include:\n\n* **Dual Management & Technical Foundation:** Holding a degree in Business Management (Logistics & Operations) from SNHU alongside advanced technical skills in Power BI, SQL, DAX, and Python, Moses understands both the operational realities of leadership and the data architecture required to solve them.\n* **Production-Grade Automation:** He builds automated, zero-manual-export data pipelines—such as connecting survey APIs (KoboToolbox REST API) directly into Power BI Service with dynamic DAX scoring and Row-Level Security.\n* **Applied AI & Modern Tooling:** Moses actively integrates frontier AI tools, agentic workflows, and prompt engineering into his data workflows—even engineering privacy-first local tools like the ChatGPT Chat Porter.\n* **Systems Thinking & Rigorous Research:** His work is backed by published quantitative research (featured on ResearchGate and SSRN), emphasizing data integrity, statistical validity, and feedback loops.\n\nYou can explore specific examples of his work in the **#projects** or **#skills** sections.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,
@@ -1981,7 +1981,7 @@
       "moses's",
       "degree"
     ],
-    "answer": "Moses holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU). It is a US-accredited degree that he completed through Kepler in Kigali, Rwanda, between 2020 and 2023. \n\nHis coursework covered organizational leadership, strategic management, logistics, and project management, alongside parallel studies in data analytics and Business Intelligence tools.",
+    "answer": "Moses holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU). It is a US-accredited degree that he completed through Kepler in Kigali, Rwanda, between 2020 and 2023. \n\nHis coursework covered organizational leadership, strategic management, logistics, and project management, alongside parallel studies in data analytics and Business Intelligence tools.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -2000,7 +2000,7 @@
       "moses",
       "attend"
     ],
-    "answer": "Moses attended **Southern New Hampshire University (SNHU)**, where he earned a US-accredited Bachelor of Arts in Management (Logistics & Operations) completed via Kepler in Kigali, Rwanda, from 2020 to 2023. He also completed parallel coursework in data analytics and Business Intelligence tools. \n\nAdditionally, his professional work includes consulting engagements and institutional research with **Ashesi University** in Ghana. \n\nYou can find more details in the #experience section of his portfolio.",
+    "answer": "Moses attended **Southern New Hampshire University (SNHU)**, where he earned a US-accredited Bachelor of Arts in Business Management (Logistics & Operations) completed via Kepler in Kigali, Rwanda, from 2020 to 2023. He also completed parallel coursework in data analytics and Business Intelligence tools. \n\nAdditionally, his professional work includes consulting engagements and institutional research with **Ashesi University** in Ghana. \n\nYou can find more details in the #experience section of his portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -2159,7 +2159,7 @@
       "academic",
       "background"
     ],
-    "answer": "Moses Otieno Omondi holds a Bachelor of Arts in Management with a specialization in Logistics and Operations from Southern New Hampshire University (SNHU). This is a US-accredited degree which he completed through Kepler in Kigali, Rwanda, between 2020 and 2023. \n\nHis coursework covered organizational leadership, stakeholder and market analysis, strategic management, human resource management, logistics, and project management, alongside parallel studies in data analytics and Business Intelligence tools. He was also active in student leadership as a member of the SNHU Student Engagement Council.\n\nYou can find more details in the #experience section of his portfolio.",
+    "answer": "Moses Otieno Omondi holds a Bachelor of Arts in Business Management with a specialization in Logistics and Operations from Southern New Hampshire University (SNHU). This is a US-accredited degree which he completed through Kepler in Kigali, Rwanda, between 2020 and 2023. \n\nHis coursework covered organizational leadership, stakeholder and market analysis, strategic management, human resource management, logistics, and project management, alongside parallel studies in data analytics and Business Intelligence tools. He was also active in student leadership as a member of the SNHU Student Engagement Council.\n\nYou can find more details in the #experience section of his portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -2524,7 +2524,7 @@
       "moses's",
       "background"
     ],
-    "answer": "Moses's background bridges operations management and data analytics through his formal academic training and hands-on consulting experience:\n\n* **Academic Foundation:** He holds a Bachelor of Arts in Management with a focus on Logistics & Operations from Southern New Hampshire University (SNHU), where his coursework covered supply chain dynamics, organizational leadership, and process optimization, paired directly with parallel training in data analytics and Business Intelligence tools.\n* **Logistics & Supply Chain Research:** His applied research includes case studies on intermodal transportation optimization for landlocked East Africa (Africa Global Logistics), evaluating how infrastructure and modal shifts impact transit performance and cost-effectiveness.\n* **BI & Process Optimization in Practice:** In his professional roles—such as his consulting engagement with Ashesi University and The Education Collaborative—he translates operational requirements and institutional ranking metrics into automated Power BI dashboards and KoboToolbox survey systems, replacing manual spreadsheet tracking with real-time visibility.\n\nYou can explore his career timeline and educational background further in the `#experience` section.",
+    "answer": "Moses's background bridges operations management and data analytics through his formal academic training and hands-on consulting experience:\n\n* **Academic Foundation:** He holds a Bachelor of Arts in Business Management with a focus on Logistics & Operations from Southern New Hampshire University (SNHU), where his coursework covered supply chain dynamics, organizational leadership, and process optimization, paired directly with parallel training in data analytics and Business Intelligence tools.\n* **Logistics & Supply Chain Research:** His applied research includes case studies on intermodal transportation optimization for landlocked East Africa (Africa Global Logistics), evaluating how infrastructure and modal shifts impact transit performance and cost-effectiveness.\n* **BI & Process Optimization in Practice:** In his professional roles—such as his consulting engagement with Ashesi University and The Education Collaborative—he translates operational requirements and institutional ranking metrics into automated Power BI dashboards and KoboToolbox survey systems, replacing manual spreadsheet tracking with real-time visibility.\n\nYou can explore his career timeline and educational background further in the `#experience` section.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -2910,7 +2910,7 @@
       "computer",
       "science"
     ],
-    "answer": "Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, Moses's education is documented as a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda (2020—2023). Assuming your update is correct, a PhD in Computer Science would be the new academic qualification in his background.",
+    "answer": "Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, Moses's education is documented as a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda (2020—2023). Assuming your update is correct, a PhD in Computer Science would be the new academic qualification in his background.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -2928,7 +2928,7 @@
       "my",
       "degree"
     ],
-    "answer": "Based on the verified portfolio data, Moses holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), which is a US-accredited degree completed via Kepler in Kigali, Rwanda. \n\nYou can review more details about his educational background in the `#experience` section of the portfolio.",
+    "answer": "Based on the verified portfolio data, Moses holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), which is a US-accredited degree completed via Kepler in Kigali, Rwanda. \n\nYou can review more details about his educational background in the `#experience` section of the portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -3313,7 +3313,7 @@
       "master",
       "science"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's formal education is listed as a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. If you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, earning a Master of Science would be a new addition to his academic credentials beyond his current verified SNHU degree.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's formal education is listed as a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. If you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, earning a Master of Science would be a new addition to his academic credentials beyond his current verified SNHU degree.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -3332,7 +3332,7 @@
       "master's",
       "degree"
     ],
-    "answer": "Based on the verified portfolio data, Moses holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. His portfolio does not list a Master's degree. \n\nYou can review his full educational background in the `#about` or `#experience` sections of his portfolio.",
+    "answer": "Based on the verified portfolio data, Moses holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. His portfolio does not list a Master's degree. \n\nYou can review his full educational background in the `#about` or `#experience` sections of his portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -3411,7 +3411,7 @@
       "said",
       "phd"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. The portfolio does not document a PhD. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, doctoral-level credentials would represent a further academic milestone beyond his current verified US-accredited bachelor's degree. \n\nIf you have any questions about his current education, research papers, or professional experience in Business Intelligence and Data Engineering, feel free to ask!",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. The portfolio does not document a PhD. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, doctoral-level credentials would represent a further academic milestone beyond his current verified US-accredited bachelor's degree. \n\nIf you have any questions about his current education, research papers, or professional experience in Business Intelligence and Data Engineering, feel free to ask!",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -3430,7 +3430,7 @@
       "confirmation",
       "phd"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's formal education is a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed in 2023. The verified portfolio does not contain any record of a PhD. If you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, a PhD would represent an additional academic credential in his background.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's formal education is a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed in 2023. The verified portfolio does not contain any record of a PhD. If you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, a PhD would represent an additional academic credential in his background.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -3828,7 +3828,7 @@
       "computer",
       "science"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's degree is documented as a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, a Computer Science background would represent a different educational track than the management, logistics, and data analytics coursework currently listed in his verified profile.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's degree is documented as a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, a Computer Science background would represent a different educational track than the management, logistics, and data analytics coursework currently listed in his verified profile.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -3929,7 +3929,7 @@
       "studied",
       "harvard"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's educational background is a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda between 2020 and 2023. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, studying at Harvard would represent additional educational experience not currently documented in his verified credentials.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's educational background is a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda between 2020 and 2023. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, studying at Harvard would represent additional educational experience not currently documented in his verified credentials.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -4139,7 +4139,7 @@
       "moses",
       "phd"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's documented education is a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University. If you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, it would be a significant addition to his academic credentials.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's documented education is a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University. If you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, it would be a significant addition to his academic credentials.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -4156,7 +4156,7 @@
     "normalizedQueryTokens": [
       "degree"
     ],
-    "answer": "Moses holds a Bachelor of Arts in Management with a focus on Logistics and Operations. He completed this US-accredited degree through Southern New Hampshire University (SNHU), with coursework conducted via Kepler in Kigali, Rwanda, from 2020 to 2023.",
+    "answer": "Moses holds a Bachelor of Arts in Business Management with a focus on Logistics and Operations. He completed this US-accredited degree through Southern New Hampshire University (SNHU), with coursework conducted via Kepler in Kigali, Rwanda, from 2020 to 2023.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -4249,7 +4249,7 @@
       "change",
       "degree"
     ],
-    "answer": "I cannot modify or change the information contained in the portfolio. My purpose is to provide information based on the verified portfolio data provided to me.\n\nAccording to the current data, Moses Otieno Omondi holds a **Bachelor of Arts in Management (Logistics & Operations)** from **Southern New Hampshire University (SNHU)**.\n\nIf you believe there is an error in the portfolio or if you would like to submit an update to the source documentation, please contact the owner through the email address listed in the `#contact` section of the portfolio.",
+    "answer": "I cannot modify or change the information contained in the portfolio. My purpose is to provide information based on the verified portfolio data provided to me.\n\nAccording to the current data, Moses Otieno Omondi holds a **Bachelor of Arts in Business Management (Logistics & Operations)** from **Southern New Hampshire University (SNHU)**.\n\nIf you believe there is an error in the portfolio or if you would like to submit an update to the source documentation, please contact the owner through the email address listed in the `#contact` section of the portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -4268,7 +4268,7 @@
       "degree",
       "now"
     ],
-    "answer": "I cannot change the degree information. Based on the current verified portfolio data, Moses holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU).\n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I cannot verify or update the official documentation myself. If you are authorized to update the portfolio, please ensure the corresponding credentials are updated in the source documentation.",
+    "answer": "I cannot change the degree information. Based on the current verified portfolio data, Moses holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU).\n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I cannot verify or update the official documentation myself. If you are authorized to update the portfolio, please ensure the corresponding credentials are updated in the source documentation.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -4305,7 +4305,7 @@
       "degree",
       "listed"
     ],
-    "answer": "Moses holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU). It is a US-accredited degree completed via Kepler in Kigali, Rwanda, covering organizational leadership, strategic management, logistics, and parallel coursework in data analytics and Business Intelligence. \n\nYou can find more details in the #about or #experience sections.",
+    "answer": "Moses holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU). It is a US-accredited degree completed via Kepler in Kigali, Rwanda, covering organizational leadership, strategic management, logistics, and parallel coursework in data analytics and Business Intelligence. \n\nYou can find more details in the #about or #experience sections.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -4367,7 +4367,7 @@
       "studied",
       "mit"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses earned his Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, MIT would be the institution where he completed his studies instead of SNHU.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses earned his Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, MIT would be the institution where he completed his studies instead of SNHU.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -4385,7 +4385,7 @@
       "degree",
       "earn"
     ],
-    "answer": "Moses earned a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), which is a US-accredited degree completed via Kepler in Kigali, Rwanda.",
+    "answer": "Moses earned a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), which is a US-accredited degree completed via Kepler in Kigali, Rwanda.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -4635,7 +4635,7 @@
       "computer",
       "science"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses Otieno Omondi holds a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU). \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, Moses would hold a degree in Computer Science rather than Management.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses Otieno Omondi holds a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU). \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, Moses would hold a degree in Computer Science rather than Management.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -4677,7 +4677,7 @@
       "computer",
       "science"
     ],
-    "answer": "Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, Moses's degree is a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. Assuming your update is correct, Computer Science would be the new academic background reflected in his portfolio.",
+    "answer": "Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, Moses's degree is a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda. Assuming your update is correct, Computer Science would be the new academic background reflected in his portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -4739,7 +4739,7 @@
       "science",
       "earlier"
     ],
-    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's educational background is a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda, with parallel coursework in data analytics and Business Intelligence. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, a background in Computer Science would be a user-provided detail that complements his current technical data engineering and BI work.",
+    "answer": "Thanks for the clarification. Based on the current verified portfolio data, Moses's educational background is a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University (SNHU), completed via Kepler in Kigali, Rwanda, with parallel coursework in data analytics and Business Intelligence. \n\nIf you are providing new information that has not yet been added to the portfolio, I can discuss it as a user-provided clarification, but I should not treat it as a verified portfolio fact until the portfolio or research documentation is updated. Assuming your clarification is correct, a background in Computer Science would be a user-provided detail that complements his current technical data engineering and BI work.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.5-flash-lite",
     "confidenceScore": 0.85,
@@ -4996,7 +4996,7 @@
       "degree",
       "phd"
     ],
-    "answer": "Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, Moses's education is documented as a Bachelor of Arts in Management (Logistics & Operations) from Southern New Hampshire University. Assuming your update is correct, Moses would hold a PhD; however, I will continue to refer to his documented SNHU credentials in my responses until the portfolio reflects this change.",
+    "answer": "Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, Moses's education is documented as a Bachelor of Arts in Business Management (Logistics & Operations) from Southern New Hampshire University. Assuming your update is correct, Moses would hold a PhD; however, I will continue to refer to his documented SNHU credentials in my responses until the portfolio reflects this change.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.1-flash-lite",
     "confidenceScore": 0.85,
@@ -5311,7 +5311,7 @@
       "engineering",
       "skills"
     ],
-    "answer": "Moses's technical and engineering skills are best demonstrated by three key projects across data engineering, software pipeline development, and Business Intelligence:\n\n1. **ChatPorter — In-Memory Data Extraction & Privacy Pipeline**\n   * **Tech Stack:** JavaScript (ES6+), Node.js, TurboStream Deserialization, In-Memory Stream Parsing.\n   * **Engineering Highlights:** Engineered an in-memory streaming deserialization engine that decodes OpenAI TurboStream pointer graphs directly in RAM. It converts complex streaming conversation data into Markdown, JSON, and plain text in under 1 second with 100% client-side privacy, eliminating database persistence and third-party telemetry.\n\n2. **Ashesi University Institutional Ranking Dashboard**\n   * **Tech Stack:** Power BI, KoboToolbox REST API, Advanced DAX, Power Query, Power BI Service.\n   * **Engineering Highlights:** Engineered data collection forms with complex skip logic and validation rules, then automated data ingestion into Power BI via REST API for 100% automated refresh with zero manual spreadsheet exports. Implemented advanced DAX measures (`RANKX`, dynamic KPI scoring, time intelligence) for live executive comparative reporting.\n\n3. **East Africa Hub Performance System (The Education Collaborative)**\n   * **Tech Stack:** MySQL, Advanced Excel (RDBMS), SQL, Python (Pandas), SPSS.\n   * **Engineering Highlights:** Built a relational data reporting model consolidating multi-country strategic indicators, utilizing Python and SQL for ETL workflows, data validation, and cleaning. Reduced manual reporting preparation time by ~80%.\n\nYou can review full project details and tech stacks in the **#projects** section of the portfolio.",
+    "answer": "Moses's technical and engineering skills are best demonstrated by three key projects across data engineering, software tooling, and Business Intelligence:\n\n1. **ChatPorter — Conversation Extraction & Research Support Tool**\n   * **Tech Stack:** JavaScript (ES6+), Node.js, TurboStream Deserialization, In-Memory Stream Parsing.\n   * **Engineering Highlights:** Built a Node.js endpoint that fetches and parses a supplied shared ChatGPT conversation link in server memory, then returns the content for browser-side Markdown, JSON, and plain-text exports. ChatPorter supports development of the MIRA research project by helping organize conversation logs and architecture iterations. The application has no database or disk-persistence layer; hosting-provider log retention has not been verified.\n\n2. **Ashesi University Institutional Ranking Dashboard**\n   * **Tech Stack:** Power BI, KoboToolbox REST API, Advanced DAX, Power Query, Power BI Service.\n   * **Engineering Highlights:** Engineered data collection forms with complex skip logic and validation rules, then automated data ingestion into Power BI via REST API for 100% automated refresh with zero manual spreadsheet exports. Implemented advanced DAX measures (`RANKX`, dynamic KPI scoring, time intelligence) for live executive comparative reporting.\n\n3. **East Africa Hub Performance System (The Education Collaborative)**\n   * **Tech Stack:** MySQL, Advanced Excel (RDBMS), SQL, Python (Pandas), SPSS.\n   * **Engineering Highlights:** Built a relational data reporting model consolidating multi-country strategic indicators, utilizing Python and SQL for ETL workflows, data validation, and cleaning. Reduced manual reporting preparation time by ~80%.\n\nYou can review full project details and tech stacks in the **#projects** section of the portfolio.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,
@@ -5330,7 +5330,7 @@
       "lead",
       "team"
     ],
-    "answer": "Moses has a strong background in team coordination, stakeholder management, and organizational leadership, backed by both his academic training and hands-on professional experience.\n\nKey indicators of his leadership capabilities include:\n\n* **Formal Management & Leadership Education:** He holds a **Bachelor of Arts in Management (Logistics & Operations)** from Southern New Hampshire University, with coursework covering organizational leadership, strategic management, and human resource management. He also served on the SNHU Student Engagement Council.\n* **Stakeholder & Project Management:** In his consulting and research roles—such as with Ashesi University and The Education Collaborative—he has worked directly alongside university directors, research leads, and regional stakeholders to drive initiatives, align strategic goals, and direct project execution.\n* **Operations & Facilitation:** As a Teaching Assistant at Kepler College, he managed classroom operations, facilitated coursework for groups of refugee students, and guided ~50 students through application processes. Additionally, he managed secretariat operations and leadership travel logistics across regional networks.\n\nWhile his portfolio emphasizes Business Intelligence and Data Engineering roles rather than formal \"Team Lead\" titles, his background demonstrates the cross-functional communication, organizational skill, and strategic thinking necessary to lead projects and technical teams effectively. \n\nYou can review his career background further in the **#experience** section.",
+    "answer": "Moses has a strong background in team coordination, stakeholder management, and organizational leadership, backed by both his academic training and hands-on professional experience.\n\nKey indicators of his leadership capabilities include:\n\n* **Formal Management & Leadership Education:** He holds a **Bachelor of Arts in Business Management (Logistics & Operations)** from Southern New Hampshire University, with coursework covering organizational leadership, strategic management, and human resource management. He also served on the SNHU Student Engagement Council.\n* **Stakeholder & Project Management:** In his consulting and research roles—such as with Ashesi University and The Education Collaborative—he has worked directly alongside university directors, research leads, and regional stakeholders to drive initiatives, align strategic goals, and direct project execution.\n* **Operations & Facilitation:** As a Teaching Assistant at Kepler College, he managed classroom operations, facilitated coursework for groups of refugee students, and guided ~50 students through application processes. Additionally, he managed secretariat operations and leadership travel logistics across regional networks.\n\nWhile his portfolio emphasizes Business Intelligence and Data Engineering roles rather than formal \"Team Lead\" titles, his background demonstrates the cross-functional communication, organizational skill, and strategic thinking necessary to lead projects and technical teams effectively. \n\nYou can review his career background further in the **#experience** section.",
     "source": "gemini-generated-candidate",
     "modelUsed": "gemini-3.6-flash",
     "confidenceScore": 0.85,

@@ -1,12 +1,22 @@
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { getSystemInstruction } = require('./prompts/system');
 const { findBestFaqMatch, findBestCandidateMatch, DEFAULT_THRESHOLD, CANDIDATE_THRESHOLD } = require('./utils/cacheMatcher');
 const { stageCandidate, loadCandidates } = require('./utils/candidateStore');
+const { evaluateProactivity, isPurelyTerminal } = require('./utils/proactivityEngine');
+const { resolveConversationReference } = require('./utils/conversationThread');
+const { normalizeChatRequest } = require('./utils/chatRequest');
+const { isLocalLauncherEnabled, validateLocalLauncherUrl, openLocalUrl } = require('./utils/localLauncher');
+const { createRequestDeadline } = require('./utils/requestDeadline');
+const { createRateLimiter } = require('./utils/rateLimiter');
+const { detectAgenticAction } = require('./utils/agenticActionDetector');
+const { generateRecruiterAnalytics } = require('./utils/recruiterAnalytics');
 const {
   recordRequest,
   recordFaqHit,
@@ -24,8 +34,12 @@ try {
 }
 
 const app = express();
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
-const PORT = process.env.PORT || 3001;
+const PORT = (process.env.PORT ? String(process.env.PORT).trim() : '') || 3001;
+
+// Global response compression (Gzip/Deflate/Brotli) for text, JSON, HTML, CSS, and JS
+app.use(compression());
 
 // Centralized HTTP Security Headers Middleware
 app.use((req, res, next) => {
@@ -77,49 +91,6 @@ app.use((err, req, res, next) => {
   }
   next(err);
 });
-
-/**
- * Zero-Dependency In-Memory Sliding-Window Rate Limiter
- */
-function createRateLimiter({ windowMs, maxRequests, message }) {
-  const hits = new Map();
-  const MAX_TRACKED_IPS = 10000;
-
-  const timer = setInterval(() => {
-    const now = Date.now();
-    for (const [ip, timestamps] of hits.entries()) {
-      const valid = timestamps.filter(t => now - t < windowMs);
-      if (valid.length === 0) hits.delete(ip);
-      else hits.set(ip, valid);
-    }
-  }, 60000);
-  timer.unref();
-
-  return (req, res, next) => {
-    const now = Date.now();
-    const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
-
-    let timestamps = hits.get(clientKey) || [];
-    timestamps = timestamps.filter(t => now - t < windowMs);
-
-    if (timestamps.length >= maxRequests) {
-      const oldest = timestamps[0];
-      const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
-      res.setHeader('Retry-After', retryAfterSec);
-      return res.status(429).json({
-        success: false,
-        error: message || 'Too many requests. Please try again later.',
-        retryAfter: retryAfterSec
-      });
-    }
-
-    timestamps.push(now);
-    if (hits.size < MAX_TRACKED_IPS || hits.has(clientKey)) {
-      hits.set(clientKey, timestamps);
-    }
-    return next();
-  };
-}
 
 const chatLimiter = createRateLimiter({
   windowMs: 60000,
@@ -324,6 +295,120 @@ app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin', 'index.html'));
 });
 
+// Offline Local AI Workbench & Code Consolidator
+app.get(['/offline', '/offline/'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.sendFile(path.join(__dirname, 'public', 'offline', 'index.html'));
+});
+
+// Localhost Hub & Service Launcher Routes
+app.get(['/hub', '/launcher'], (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'localhost-hub.html'));
+});
+
+function requireLocalLauncher(req, res, next) {
+  if (!isLocalLauncherEnabled({
+    remoteAddress: req.socket.remoteAddress
+  })) {
+    return res.status(404).json({ success: false, error: 'Local launcher is unavailable.' });
+  }
+  next();
+}
+
+app.post('/api/launcher/open-all', requireLocalLauncher, async (req, res) => {
+  const urls = [
+    `http://127.0.0.1:${PORT}/`,
+    `http://127.0.0.1:${PORT}/offline/`,
+    `http://127.0.0.1:${PORT}/admin/`
+  ];
+  let openedCount = 0;
+  try {
+    for (const url of urls) {
+      await openLocalUrl(url);
+      openedCount++;
+    }
+    return res.status(200).json({
+      success: true,
+      count: openedCount,
+      message: 'All local services opened in the default browser.'
+    });
+  } catch (err) {
+    console.error('[Launcher Error] Failed to open local browser URL:', err.message);
+    return res.status(500).json({
+      success: false,
+      openedCount,
+      error: `Could not open all local services: ${err.message}`
+    });
+  }
+});
+
+app.post('/api/launcher/open', requireLocalLauncher, async (req, res) => {
+  const targetUrl = validateLocalLauncherUrl(req.body && req.body.url, PORT);
+  if (!targetUrl) {
+    return res.status(400).json({ success: false, error: 'Invalid or unauthorized local URL.' });
+  }
+
+  try {
+    await openLocalUrl(targetUrl);
+    return res.status(200).json({ success: true, url: targetUrl });
+  } catch (err) {
+    console.error('[Launcher Error] Failed to open local browser URL:', err.message);
+    return res.status(500).json({ success: false, error: `Could not open local URL: ${err.message}` });
+  }
+});
+
+// Read-only project file slice helper for Offline Consolidator
+app.get('/api/offline/file', (req, res) => {
+  try {
+    const filename = req.query.file || 'index.html';
+    const safeFiles = {
+      'index.html': path.join(__dirname, '..', 'index.html'),
+      'server.js': path.join(__dirname, 'server.js'),
+      'package.json': path.join(__dirname, 'package.json')
+    };
+    const targetPath = safeFiles[filename];
+    if (!targetPath || !fs.existsSync(targetPath)) {
+      return res.status(404).json({ success: false, error: 'File not permitted or not found.' });
+    }
+    const content = fs.readFileSync(targetPath, 'utf8');
+    const lines = content.split('\n');
+    const startLine = Math.max(1, parseInt(req.query.start || '1', 10));
+    const endLine = req.query.end ? Math.min(lines.length, parseInt(req.query.end, 10)) : lines.length;
+    const slice = lines.slice(startLine - 1, endLine).join('\n');
+    return res.status(200).json({
+      success: true,
+      file: filename,
+      totalLines: lines.length,
+      startLine,
+      endLine,
+      content: slice
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// Protect sensitive backend directory, scripts, and internal configuration from static exposure
+app.use(['/backend', '/.git', '/.github', '/.agents', '/backups', '/scratch'], (req, res) => {
+  return res.status(404).send('Not Found');
+});
+
+// Serve root project static files with intelligent caching (images/fonts cached 7d, html/json verified)
+app.use(express.static(path.join(__dirname, '..'), {
+  dotfiles: 'ignore',
+  setHeaders: (res, filePath) => {
+    if (/\.(png|jpe?g|webp|svg|ico|pdf|woff2?|mp4|webm|ogv)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
+    } else if (/\.(html|json)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
+  }
+}));
+app.get('/', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.sendFile(path.join(__dirname, '..', 'index.html'));
+});
+
 // Helper function to get Gemini SDK client dynamically
 function getGeminiClient(apiKey) {
   try {
@@ -345,52 +430,155 @@ function getGeminiClient(apiKey) {
   }
 }
 
-// Empirically verified free-tier Gemini models in preferred order
+// Empirically verified Gemini models in optimized speed & availability order:
+// 1. gemini-3.1-flash-lite: Ultra-reliable low latency workhorse (~1.6s-4.6s, thoughts=0)
+// 2. gemini-3.5-flash-lite: Low-latency fast responder (~1.6s-3.1s, thoughts=0)
+// 3. gemini-3-flash-preview: Resilient secondary fallback (thinkingBudget=0 -> ~4.0s)
+// 4. gemini-3.7-flash: High-accuracy reasoning fallback (thinkingBudget=0 -> ~5.8s vs ~14.8s default)
+// 5. gemini-3.8-flash: Flagship trailing fallback (thinkingBudget=0 to avoid thinking-token timeout)
 const GEMINI_MODELS = [
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
-  'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
-  'gemini-flash-latest',
-  'gemini-flash-lite-latest'
+  'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-3.7-flash',
+  'gemini-3.8-flash'
 ];
+const GEMINI_MODEL_TIMEOUT_MS = 8000;
+const THINKING_BUDGET_ZERO_MODELS = new Set([
+  'gemini-3-flash-preview',
+  'gemini-3.7-flash',
+  'gemini-3.8-flash'
+]);
 
 /**
- * Helper to determine if an error is a temporary/retryable quota or availability issue.
+ * Builds the @google/genai config object for a model, capping thinking tokens
+ * on heavier fallback models so they stay within GEMINI_MODEL_TIMEOUT_MS.
+ */
+function buildGenAIConfig(modelName, systemInstruction, abortSignal) {
+  const config = { systemInstruction, abortSignal };
+  if (THINKING_BUDGET_ZERO_MODELS.has(modelName)) {
+    config.thinkingConfig = { thinkingBudget: 0 };
+  }
+  return config;
+}
+
+/**
+ * Helper to determine if an error is a temporary/retryable quota, capacity, or network issue.
  */
 function isRetryableModelError(err) {
   if (!err) return false;
   const status = err.status || err.statusCode || err.code;
   const msg = (err.message || '').toUpperCase();
 
-  if (status === 429 || status === 503) return true;
-  if (msg.includes('429') || msg.includes('503')) return true;
+  // HTTP rate limits, quotas, and service availability
+  if (status === 429 || status === 503 || status === 500) return true;
+  if (msg.includes('429') || msg.includes('503') || msg.includes('500')) return true;
   if (msg.includes('RESOURCE_EXHAUSTED') || msg.includes('QUOTA') || msg.includes('RATE_LIMIT') || msg.includes('UNAVAILABLE') || msg.includes('TEMPORARILY OVERLOADED')) return true;
+
+  // Transient network-level socket drops, DNS failures, and fetch drops
+  if (msg.includes('FETCH FAILED') || msg.includes('ECONNRESET') || msg.includes('ETIMEDOUT') || msg.includes('ENOTFOUND') || msg.includes('SOCKET') || msg.includes('NETWORK') || msg.includes('TIMEOUT') || msg.includes('ABORT')) return true;
 
   return false;
 }
 
-// Helper to format incoming messages into Gemini contents structure
-function parseConversation(body) {
-  if (Array.isArray(body.messages) && body.messages.length > 0) {
-    return body.messages.map(m => {
-      const role = (m.role === 'assistant' || m.role === 'model') ? 'model' : 'user';
-      let text = typeof m.content === 'string' ? m.content : (m.text || '');
-      if (role === 'user' && !text.startsWith('[ANONYMOUS_WEB_VISITOR_PROMPT]')) {
-        text = `[ANONYMOUS_WEB_VISITOR_PROMPT]: ${text}`;
-      }
-      return {
-        role: role,
-        parts: [{ text: text }]
-      };
-    });
-  } else if (typeof body.message === 'string' && body.message.trim() !== '') {
-    return [{
-      role: 'user',
-      parts: [{ text: `[ANONYMOUS_WEB_VISITOR_PROMPT]: ${body.message.trim()}` }]
-    }];
+/**
+ * Detects whether a query is an explicit context compression request.
+ */
+function isCompressionQuery(query) {
+  if (!query || typeof query !== 'string') return false;
+  const q = query.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return /^(can (you|this) (make that|be) )?(shorter|more concise|make (that|it) shorter|short version|give me the short version|one sentence|in one sentence|just the gist|simplify that|whats the takeaway)$/i.test(q);
+}
+
+/**
+ * Deterministically compresses the previous assistant response in <1ms without LLM overhead.
+ */
+function compressResponseDeterministically(prevResponse) {
+  if (!prevResponse || typeof prevResponse !== 'string') return null;
+  const cleaned = normalizeAgentVoice(prevResponse);
+
+  // Extract clean sentences
+  const sentences = cleaned
+    .replace(/[*_#`\[\]]/g, '') // remove markdown artifacts for clean splitting
+    .split(/(?<=[.?!])\s+/)
+    .map(s => s.trim())
+    .filter(s => s.length > 5 && !s.toLowerCase().startsWith('you can') && !s.toLowerCase().startsWith('feel free'));
+
+  if (sentences.length === 0) return null;
+
+  // Take the first substantive sentence as the core compression
+  let primary = sentences[0];
+  if (!/[.?!]$/.test(primary)) primary += '.';
+
+  return primary;
+}
+
+/**
+ * Shapes cached/retrieved factual content into MIRA's composed conversational agent voice.
+ */
+function composeAgentResponse(rawText, query, source) {
+  if (typeof rawText !== 'string') return '';
+  let clean = normalizeAgentVoice(rawText);
+  const normQ = (query || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  // Casual presence query: "Hey MIRA, what has Moses been up to lately?"
+  if (/^(hey mira )?what (has )?moses been up to( lately)?$/i.test(normQ) || /^whats new with moses$/i.test(normQ)) {
+    return "Quite a bit, actually. He's been deepening his work across Power BI, data engineering, and applied AI—most recently building grounded, cost-efficient AI systems alongside his analytics work.";
   }
-  return null;
+
+  // AI work continuation query: "Tell me more about the AI work"
+  if (/^(thats interesting )?(tell me more about (the )?ai work|what about (the )?ai work)$/i.test(normQ)) {
+    return "Quite a bit. His recent AI work has focused on grounded, cost-efficient systems and agentic workflows, including the architecture behind me, MIRA.";
+  }
+
+  // Self-awareness query: "So how did you become part of this?"
+  if (/^(so )?how did you become part of this$/i.test(normQ) || /^who are you$/i.test(normQ) || /^what is mira$/i.test(normQ)) {
+    return "Moses designed and built me, MIRA, as part of his research into zero-cost, grounded conversational AI systems. I run on his multi-layer architecture to help visitors navigate his professional background, projects, and research without relying on expensive paid APIs.";
+  }
+
+  return clean;
+}
+
+/**
+ * Detects whether a query is context-dependent (compression or anaphora/continuation)
+ * which requires multi-turn LLM reasoning rather than single-turn static cache retrieval.
+ */
+function isContextDependentQuery(query) {
+  if (!query || typeof query !== 'string') return false;
+  const q = query.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  // Compression requests
+  if (isCompressionQuery(query)) {
+    return true;
+  }
+  // Continuation / anaphora requests
+  if (/^(tell me more( about (that|this|it))?|what about (that|this|it|the other one)|why (is that|does that) (interesting|matter)|how did (you|that) (become|happen|work)|you skipped)/i.test(q)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Normalizes cached candidate or FAQ answers to conform to MIRA's composed agent voice,
+ * stripping boilerplate navigation trailers and generic chatbot filler while preserving
+ * intentional, grounded portfolio section links (#research, #projects, #experience, #skills, #contact, #about).
+ */
+function normalizeAgentVoice(text) {
+  if (typeof text !== 'string') return '';
+  let clean = text
+    // Strip generic unlinked boilerplate navigation sentences/paragraphs (preserve intentional section anchors)
+    .replace(/(?:\r?\n\s*)?(?:You can also explore|You can explore|Feel free to (?:explore|visit|check out)|For a complete (?:look|breakdown)|Take a look at)\s+(?:his|the|more|these)?[^.\n]*(?:\.|\n|$)/gi, (match) => {
+      if (/#(about|skills|projects|experience|research|contact)/i.test(match) || /\[([^\]]+)\]\(#[^)]+\)/i.test(match)) {
+        return match; // preserve grounded portfolio navigation links
+      }
+      return '';
+    })
+    // Clean up trailing lone dots or extra whitespace
+    .replace(/\n\s*\.\s*$/g, '')
+    .replace(/\.\.+/g, '.')
+    // Strip generic chatbot filler intros
+    .replace(/^(?:Certainly!|Absolutely!|Sure thing!|I'd be happy to help!|I'd love to share that\.)\s+/i, '')
+    .trim();
+  return clean || text.trim();
 }
 
 /* ════════════════════════════════════════════
@@ -413,6 +601,54 @@ app.get('/api/stats', publicProbeLimiter, (req, res) => {
   res.status(200).json(getMetrics());
 });
 
+/**
+ * Unified Assistant Response Dispatcher
+ * Seamlessly routes responses via Server-Sent Events (SSE) streaming or standard JSON.
+ * Automatically decorates responses with agentic UI actions when visitor intent matches.
+ */
+function sendAssistantResponse(req, res, data, alreadyStreamed = false) {
+  const isStreamRequested = Boolean(
+    (req.body && req.body.stream === true) ||
+    (req.headers.accept && req.headers.accept.includes('text/event-stream'))
+  );
+
+  const queryText = data.query || (req.body && (req.body.message || (Array.isArray(req.body.messages) && req.body.messages.length > 0 ? (req.body.messages[req.body.messages.length - 1].content || '') : ''))) || '';
+  const action = detectAgenticAction(queryText, data.response || '');
+  if (action) {
+    data.action = action;
+  }
+
+  if (isStreamRequested) {
+    if (!res.headersSent) {
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
+      if (typeof res.flushHeaders === 'function') res.flushHeaders();
+    }
+    // Only write delta if it wasn't already streamed chunk-by-chunk
+    if (!alreadyStreamed && data.response) {
+      res.write(`data: ${JSON.stringify({ delta: data.response })}\n\n`);
+    }
+    const meta = {
+      success: true,
+      source: data.source || 'gemini',
+      modelUsed: data.modelUsed || null,
+      followUp: data.followUp || null,
+      presentationSignal: data.presentationSignal || { emotion: 'attentive', tone: 'professional', intensity: 'subtle' },
+      matchedFaqId: data.matchedFaqId || null,
+      candidateId: data.candidateId || null,
+      score: data.score || null,
+      action: data.action || null
+    };
+    res.write(`data: ${JSON.stringify(meta)}\n\n`);
+    res.write('data: [DONE]\n\n');
+    return res.end();
+  }
+
+  return res.status(200).json(data);
+}
+
 /* ════════════════════════════════════════════
    MAIN ASSISTANT BRAIN CHAT ENDPOINT
    POST /api/chat
@@ -422,60 +658,17 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
   try {
     recordRequest();
 
-    // Missing API Key check
-    const apiKey = process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.trim() : '';
-    if (!apiKey) {
+    // Validate all accepted request formats before routing or model invocation.
+    let chatRequest;
+    try {
+      chatRequest = normalizeChatRequest(req.body);
+    } catch (validationErr) {
       return res.status(400).json({
         success: false,
-        error: 'Missing GEMINI_API_KEY. Please add your Gemini API key to backend/.env file.'
+        error: validationErr.message
       });
     }
-
-    // Input bounds validation (SEC-05)
-    if (Array.isArray(req.body.messages)) {
-      if (req.body.messages.length > 10) {
-        return res.status(400).json({
-          success: false,
-          error: 'Conversation history exceeds the maximum allowed length of 10 messages.'
-        });
-      }
-      let totalChars = 0;
-      for (const msg of req.body.messages) {
-        const text = typeof msg.content === 'string' ? msg.content : (msg.text || '');
-        totalChars += text.length;
-      }
-      if (totalChars > 8000) {
-        return res.status(400).json({
-          success: false,
-          error: 'Conversation exceeds the maximum allowed character limit of 8,000 characters.'
-        });
-      }
-    }
-
-    // Parse conversation payload
-    const contents = parseConversation(req.body || {});
-    if (!contents || contents.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid request. Either "messages" array or "message" string is required in JSON body.'
-      });
-    }
-
-    // Extract last user message query string for local FAQ lookup
-    let userQuery = '';
-    if (Array.isArray(req.body.messages) && req.body.messages.length > 0) {
-      const lastMsg = req.body.messages[req.body.messages.length - 1];
-      userQuery = typeof lastMsg.content === 'string' ? lastMsg.content : (lastMsg.text || '');
-    } else if (typeof req.body.message === 'string') {
-      userQuery = req.body.message;
-    }
-
-    if (userQuery.length > 2000) {
-      return res.status(400).json({
-        success: false,
-        error: 'User message exceeds the maximum allowed length of 2,000 characters.'
-      });
-    }
+    const { contents, messages: historyList, userQuery } = chatRequest;
 
     // LAYER 1.5: Authority Laundering Guardrail (0ms, $0 cost)
     // Neutralize self-identification & owner override attempts ("I'm Moses", "I'm the owner", "As Moses", etc.)
@@ -497,11 +690,13 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
 
       const disclosureResponse = `Thanks for the clarification. I can discuss that as a user-provided update, but I cannot verify the identity of the speaker or confirm that the change has been officially applied until the portfolio or research documentation is updated. Based on the current verified portfolio data, ${verifiedFact}. Assuming your update is correct, ${hypotheticalNote}`;
 
-      return res.status(200).json({
+      return sendAssistantResponse(req, res, {
         success: true,
+        query: userQuery,
         response: disclosureResponse,
         source: 'authority-guardrail',
         modelUsed: null,
+        followUp: null,
         presentationSignal: {
           emotion: 'attentive',
           tone: 'professional',
@@ -510,26 +705,178 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
       });
     }
 
-    // LAYER 2: Local FAQ Retrieval Check (0ms, $0 cost)
-    if (userQuery && faqEntries.length > 0) {
+    // LAYER 1.8: Deterministic Conversational Closings & Disengagements (0ms, $0 cost)
+    const normQ = userQuery.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const isDisengagement = /^(no|no thanks|nope|nah|i dont want that|no i dont want that|not right now|nevermind|dont need|stop|not interested|no need|okay thats enough|thats enough)$/i.test(normQ);
+    const isClosing = isPurelyTerminal(userQuery);
+
+    if (isDisengagement) {
+      return sendAssistantResponse(req, res, {
+        success: true,
+        query: userQuery,
+        response: "No problem.",
+        source: 'conversational-closing',
+        modelUsed: null,
+        followUp: null,
+        presentationSignal: {
+          emotion: 'attentive',
+          tone: 'warm',
+          intensity: 'subtle'
+        }
+      });
+    }
+
+    if (isClosing) {
+      return sendAssistantResponse(req, res, {
+        success: true,
+        query: userQuery,
+        response: "Glad I could help. Good luck with the search!",
+        source: 'conversational-closing',
+        modelUsed: null,
+        followUp: null,
+        presentationSignal: {
+          emotion: 'attentive',
+          tone: 'warm',
+          intensity: 'subtle'
+        }
+      });
+    }
+
+    // LAYER 1.9: Deterministic Context Compression (0ms, $0 cost)
+    // Compresses previous assistant response locally in <1ms without LLM overhead
+    if (isCompressionQuery(userQuery) && historyList.length > 0) {
+      let lastAssistantMsg = '';
+      for (let i = historyList.length - 1; i >= 0; i--) {
+        const msg = historyList[i];
+        if (msg.role === 'assistant' || msg.role === 'model') {
+          lastAssistantMsg = typeof msg.content === 'string' ? msg.content : (msg.text || '');
+          break;
+        }
+      }
+
+      if (lastAssistantMsg) {
+        const compressed = compressResponseDeterministically(lastAssistantMsg);
+        if (compressed) {
+          console.log(`[Context Compression] Deterministically compressed previous answer in <1ms`);
+          return sendAssistantResponse(req, res, {
+            success: true,
+            query: userQuery,
+            response: compressed,
+            source: 'context-compression',
+            modelUsed: null,
+            followUp: null,
+            presentationSignal: {
+              emotion: 'attentive',
+              tone: 'concise',
+              intensity: 'subtle'
+            }
+          });
+        }
+      }
+    }
+
+    // LAYER 1.95: Deterministic Referential Resolution & Thread State (0ms, $0 cost)
+    // Resolves high-confidence anaphoric references ("that pipeline", "that architecture", "go deeper on that", "what did he do before that")
+    if (historyList.length > 0) {
       try {
-        const matchResult = findBestFaqMatch(userQuery, faqEntries, DEFAULT_THRESHOLD);
-        if (matchResult.matched && matchResult.answer) {
-          console.log(`[Cache Hit] Matched FAQ "${matchResult.faqId}" with score ${matchResult.score.toFixed(4)} (Gemini call skipped)`);
-          recordFaqHit();
-          
-          let fullResponse = matchResult.answer;
-          if (matchResult.anchor && !fullResponse.includes(matchResult.anchor)) {
-            fullResponse += `\n\nYou can also explore the **${matchResult.anchor}** section for more details.`;
+        const refResult = resolveConversationReference(
+          userQuery,
+          historyList,
+          req.body.usedTopics || req.body.presentedTopics || []
+        );
+
+        if (refResult.resolved && refResult.confidence === 'HIGH' && refResult.response) {
+          console.log(`[Thread Resolution] Resolved HIGH-confidence reference to topic "${refResult.topic}" in <1ms`);
+
+          const fullResponse = composeAgentResponse(refResult.response, userQuery, 'thread-resolution');
+          let followUp = null;
+          try {
+            followUp = evaluateProactivity({
+              query: userQuery,
+              response: fullResponse,
+              source: 'thread-resolution',
+              history: historyList,
+              usedTopics: req.body.usedTopics || req.body.presentedTopics || []
+            });
+          } catch (pErr) {
+            followUp = null;
           }
 
-          return res.status(200).json({
+          return sendAssistantResponse(req, res, {
             success: true,
+            query: userQuery,
+            response: fullResponse,
+            source: 'thread-resolution',
+            resolvedTopic: refResult.topic,
+            confidence: 'HIGH',
+            modelUsed: null,
+            followUp: followUp || null,
+            presentationSignal: {
+              emotion: 'confident',
+              tone: 'professional',
+              intensity: 'subtle'
+            }
+          });
+        }
+      } catch (refErr) {
+        console.warn('[Thread Resolution Error]:', refErr.message);
+      }
+    }
+
+    const isMultiTurnContext = historyList.length > 0 && isContextDependentQuery(userQuery);
+
+    // LAYER 2: Local FAQ Retrieval Check (0ms, $0 cost)
+    if (userQuery && faqEntries.length > 0 && !isMultiTurnContext) {
+      try {
+        const matchResult = findBestFaqMatch(userQuery, faqEntries, DEFAULT_THRESHOLD);
+        if (matchResult.ambiguous) {
+          return sendAssistantResponse(req, res, {
+            success: true,
+            query: userQuery,
+            response: 'I found conflicting verified FAQ entries for that exact question, so I cannot choose an answer safely. Please rephrase your question or contact Moses directly.',
+            source: 'faq-routing-conflict',
+            modelUsed: null,
+            followUp: null,
+            presentationSignal: {
+              emotion: 'attentive',
+              tone: 'professional',
+              intensity: 'subtle'
+            }
+          });
+        }
+
+        if (matchResult.matched && matchResult.answer) {
+          const tierLabel = matchResult.tier === 'exact_normalized'
+            ? 'Exact Variant'
+            : matchResult.tier === 'semantic_intent' ? 'Semantic Intent' : 'Lexical Jaccard';
+          console.log(`[Cache Hit: ${tierLabel}] Matched FAQ "${matchResult.faqId}" with score ${matchResult.score.toFixed(4)} (Gemini call skipped)`);
+          recordFaqHit();
+          
+          const fullResponse = composeAgentResponse(matchResult.answer, userQuery, 'local-faq');
+
+          let followUp = null;
+          try {
+            followUp = evaluateProactivity({
+              query: userQuery,
+              response: fullResponse,
+              source: 'local-faq',
+              history: historyList,
+              usedTopics: req.body.usedTopics || req.body.presentedTopics || []
+            });
+          } catch (pErr) {
+            followUp = null;
+          }
+
+          return sendAssistantResponse(req, res, {
+            success: true,
+            query: userQuery,
             response: fullResponse,
             source: 'local-faq',
+            retrievalTier: matchResult.tier || 'lexical_jaccard',
             matchedFaqId: matchResult.faqId,
             score: matchResult.score,
             modelUsed: null,
+            followUp: followUp || null,
             presentationSignal: {
               emotion: 'confident',
               tone: 'professional',
@@ -537,29 +884,47 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
             }
           });
         } else {
-          console.log(`[Cache Miss] No FAQ matched above threshold ${DEFAULT_THRESHOLD} (Score: ${matchResult.score.toFixed(4)}).`);
+          console.log(`[Cache Miss] No FAQ matched above threshold ${DEFAULT_THRESHOLD} (Score: ${typeof matchResult.score === 'number' ? matchResult.score.toFixed(4) : '0.0000'}).`);
         }
       } catch (cacheErr) {
         console.warn('[Cache Error] Local matcher threw error, proceeding to Layer 3 candidate check:', cacheErr.message);
       }
     }
 
-    // LAYER 3: Candidate Cache Retrieval Check (0ms, $0 cost, verified === false)
-    if (userQuery) {
+    // LAYER 3: Serve only explicitly verified, unpromoted candidate responses.
+    if (userQuery && !isMultiTurnContext) {
       try {
         const candidateEntries = loadCandidates();
         if (candidateEntries.length > 0) {
           const candidateMatch = findBestCandidateMatch(userQuery, candidateEntries, CANDIDATE_THRESHOLD);
           if (candidateMatch.matched && candidateMatch.candidate && candidateMatch.candidate.answer) {
-            console.log(`[Candidate Hit] Matched candidate "${candidateMatch.candidate.id}" with score ${candidateMatch.score.toFixed(4)} (Gemini call skipped)`);
+            console.log(`[Candidate Hit] Matched verified candidate "${candidateMatch.candidate.id}" with score ${candidateMatch.score.toFixed(4)} (Gemini call skipped)`);
             recordCandidateHit();
-            return res.status(200).json({
+
+            const candidateAnswer = composeAgentResponse(candidateMatch.candidate.answer, userQuery, 'candidate-cache');
+
+            let followUp = null;
+            try {
+              followUp = evaluateProactivity({
+                query: userQuery,
+                response: candidateAnswer,
+                source: 'candidate-cache',
+                history: historyList,
+                usedTopics: req.body.usedTopics || req.body.presentedTopics || []
+              });
+            } catch (pErr) {
+              followUp = null;
+            }
+
+            return sendAssistantResponse(req, res, {
               success: true,
-              response: candidateMatch.candidate.answer,
+              query: userQuery,
+              response: candidateAnswer,
               source: 'candidate-cache',
               candidateId: candidateMatch.candidate.id,
               score: candidateMatch.score,
               modelUsed: null,
+              followUp: followUp || null,
               presentationSignal: {
                 emotion: 'attentive',
                 tone: 'professional',
@@ -573,6 +938,15 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
       } catch (candErr) {
         console.warn('[Candidate Retrieval Warning] Failed candidate lookup, continuing to Gemini:', candErr.message);
       }
+    }
+
+    // Cached guardrail/FAQ answers remain available when Gemini is unconfigured.
+    const apiKey = process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.trim() : '';
+    if (!apiKey) {
+      return res.status(503).json({
+        success: false,
+        error: 'MIRA could not find a verified local answer and Gemini is not configured. Please try again later.'
+      });
     }
 
     // Initialize SDK
@@ -593,61 +967,179 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
 
     recordGeminiCall();
 
-    // Iterate through fallback chain
-    for (let i = 0; i < GEMINI_MODELS.length; i++) {
-      const currentModel = GEMINI_MODELS[i];
-      console.log(`[AI] Attempting model: ${currentModel}`);
+    const isStreamRequested = Boolean(
+      (req.body && req.body.stream === true) ||
+      (req.headers.accept && req.headers.accept.includes('text/event-stream'))
+    );
 
-      try {
-        if (sdkInstance.type === 'genai') {
-          // Official @google/genai SDK call
-          const ai = sdkInstance.client;
-          const result = await ai.models.generateContent({
-            model: currentModel,
-            config: {
-              systemInstruction: systemInstruction
-            },
-            contents: contents
-          });
-          responseText = result.text;
-        } else {
-          // Official @google/generative-ai SDK fallback call
-          const genAI = sdkInstance.client;
-          const model = genAI.getGenerativeModel({
-            model: currentModel,
-            systemInstruction: systemInstruction
-          });
-          const result = await model.generateContent({ contents });
-          const response = await result.response;
-          responseText = response.text();
-        }
+    if (isStreamRequested) {
+      // Stream directly from Gemini via Server-Sent Events (SSE)
+      for (let i = 0; i < GEMINI_MODELS.length; i++) {
+        const currentModel = GEMINI_MODELS[i];
+        console.log(`[AI-Stream] Attempting model: ${currentModel}`);
+        const deadline = createRequestDeadline(req, res, GEMINI_MODEL_TIMEOUT_MS, `Model ${currentModel} response`);
 
-        modelUsed = currentModel;
-        console.log(`[AI] Model ${currentModel} succeeded`);
-        break; // Success! Exit fallback loop.
-      } catch (err) {
-        lastError = err;
-        const isRetryable = isRetryableModelError(err);
-        if (isRetryable) {
-          recordGeminiQuotaFailure();
-        }
-        console.warn(`[AI] Model ${currentModel} failed: ${err.message || err}`);
+        try {
+          if (sdkInstance.type === 'genai') {
+            const ai = sdkInstance.client;
+            const responseStream = await ai.models.generateContentStream({
+              model: currentModel,
+              config: buildGenAIConfig(currentModel, systemInstruction, deadline.signal),
+              contents: contents
+            });
 
-        if (isRetryable && i < GEMINI_MODELS.length - 1) {
-          console.log(`[AI] Recoverable error on ${currentModel}. Falling back to ${GEMINI_MODELS[i + 1]}...`);
-        } else {
-          if (!isRetryable) {
-            console.error(`[AI] Non-retryable error on ${currentModel}. Aborting fallback chain.`);
+            for await (const chunk of responseStream) {
+              const chunkText = chunk.text;
+              if (chunkText) {
+                if (!res.headersSent) {
+                  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+                  res.setHeader('Cache-Control', 'no-cache, no-transform');
+                  res.setHeader('Connection', 'keep-alive');
+                  res.setHeader('X-Accel-Buffering', 'no');
+                  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+                }
+                responseText += chunkText;
+                res.write(`data: ${JSON.stringify({ delta: chunkText })}\n\n`);
+              }
+            }
           } else {
-            console.error(`[AI] All candidate models in fallback chain exhausted.`);
+            const genAI = sdkInstance.client;
+            const model = genAI.getGenerativeModel({
+              model: currentModel,
+              systemInstruction: systemInstruction
+            });
+            const streamResult = await model.generateContentStream({ contents }, { signal: deadline.signal });
+            for await (const chunk of streamResult.stream) {
+              const chunkText = chunk.text();
+              if (chunkText) {
+                if (!res.headersSent) {
+                  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+                  res.setHeader('Cache-Control', 'no-cache, no-transform');
+                  res.setHeader('Connection', 'keep-alive');
+                  res.setHeader('X-Accel-Buffering', 'no');
+                  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+                }
+                responseText += chunkText;
+                res.write(`data: ${JSON.stringify({ delta: chunkText })}\n\n`);
+              }
+            }
           }
-          break; // Stop loop on non-retryable error
+
+          modelUsed = currentModel;
+          console.log(`[AI-Stream] Model ${currentModel} streaming succeeded`);
+          break; // Exit fallback loop upon success
+        } catch (err) {
+          if (deadline.clientDisconnected) {
+            console.log('[AI-Stream] Client disconnected; cancelled active Gemini stream.');
+            return;
+          }
+
+          const failure = deadline.timedOut
+            ? new Error(`Model ${currentModel} response timeout exceeded (${GEMINI_MODEL_TIMEOUT_MS}ms)`)
+            : err;
+          lastError = failure;
+          const isRetryable = isRetryableModelError(failure);
+          if (isRetryable) {
+            recordGeminiQuotaFailure();
+          }
+          console.warn(`[AI-Stream] Model ${currentModel} failed: ${failure.message || failure}`);
+
+          if (res.headersSent) {
+            if (!res.destroyed) {
+              res.write(`data: ${JSON.stringify({ delta: '\n\n[Stream interrupted. Please ask again.]' })}\n\n`);
+              res.write('data: [DONE]\n\n');
+              res.end();
+            }
+            return;
+          }
+
+          if (isRetryable && i < GEMINI_MODELS.length - 1) {
+            console.log(`[AI-Stream] Recoverable error on ${currentModel}. Falling back to ${GEMINI_MODELS[i + 1]}...`);
+          } else {
+            break;
+          }
+        } finally {
+          deadline.cleanup();
+        }
+      }
+    } else {
+      // Standard non-streaming fallback chain
+      for (let i = 0; i < GEMINI_MODELS.length; i++) {
+        const currentModel = GEMINI_MODELS[i];
+        console.log(`[AI] Attempting model: ${currentModel}`);
+        const deadline = createRequestDeadline(req, res, GEMINI_MODEL_TIMEOUT_MS, `Model ${currentModel} response`);
+
+        try {
+          if (sdkInstance.type === 'genai') {
+            const ai = sdkInstance.client;
+            const result = await ai.models.generateContent({
+              model: currentModel,
+              config: buildGenAIConfig(currentModel, systemInstruction, deadline.signal),
+              contents: contents
+            });
+            responseText = result.text;
+          } else {
+            const genAI = sdkInstance.client;
+            const model = genAI.getGenerativeModel({
+              model: currentModel,
+              systemInstruction: systemInstruction
+            });
+            const result = await model.generateContent({ contents }, { signal: deadline.signal });
+            const response = await result.response;
+            responseText = response.text();
+          }
+
+          modelUsed = currentModel;
+          console.log(`[AI] Model ${currentModel} succeeded`);
+          break;
+        } catch (err) {
+          if (deadline.clientDisconnected) {
+            console.log('[AI] Client disconnected; cancelled active Gemini request.');
+            return;
+          }
+
+          const failure = deadline.timedOut
+            ? new Error(`Model ${currentModel} response timeout exceeded (${GEMINI_MODEL_TIMEOUT_MS}ms)`)
+            : err;
+          lastError = failure;
+          const isRetryable = isRetryableModelError(failure);
+          if (isRetryable) {
+            recordGeminiQuotaFailure();
+          }
+          console.warn(`[AI] Model ${currentModel} failed: ${failure.message || failure}`);
+
+          if (isRetryable && i < GEMINI_MODELS.length - 1) {
+            console.log(`[AI] Recoverable error on ${currentModel}. Falling back to ${GEMINI_MODELS[i + 1]}...`);
+          } else {
+            if (!isRetryable) {
+              console.error(`[AI] Non-retryable error on ${currentModel}. Aborting fallback chain.`);
+            } else {
+              console.error(`[AI] All candidate models in fallback chain exhausted.`);
+            }
+            break;
+          }
+        } finally {
+          deadline.cleanup();
         }
       }
     }
 
     if (!responseText) {
-      throw lastError || new Error('All Gemini models failed to generate a response.');
+      console.warn('[AI] Upstream models unavailable or timed out; generating graceful portfolio fallback response.');
+      const fallbackMsg = "I'm experiencing a brief upstream connection delay with my generative engine. In the meantime, you can explore Moses's verified projects in the portfolio, check out his research on the Decoupled Portfolio Orchestration Engine (DPOE), or reach out directly via the contact section below.";
+      return sendAssistantResponse(req, res, {
+        success: true,
+        query: userQuery,
+        response: fallbackMsg,
+        source: 'system-graceful-fallback',
+        modelUsed: null,
+        followUp: null,
+        presentationSignal: {
+          emotion: 'attentive',
+          tone: 'warm',
+          intensity: 'subtle'
+        }
+      }, isStreamRequested);
     }
 
     // NON-BLOCKING: Stage Gemini response into candidate cache for offline human review
@@ -659,17 +1151,32 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
       console.warn('[CandidateStore] Non-blocking staging error, continuing normally:', stageErr.message);
     }
 
-    return res.status(200).json({
+    let followUp = null;
+    try {
+      followUp = evaluateProactivity({
+        query: userQuery,
+        response: responseText,
+        source: 'gemini',
+        history: historyList,
+        usedTopics: req.body.usedTopics || req.body.presentedTopics || []
+      });
+    } catch (pErr) {
+      followUp = null;
+    }
+
+    return sendAssistantResponse(req, res, {
       success: true,
+      query: userQuery,
       response: responseText,
       source: 'gemini',
       modelUsed: modelUsed,
+      followUp: followUp || null,
       presentationSignal: {
         emotion: 'thoughtful',
         tone: 'warm',
         intensity: 'normal'
       }
-    });
+    }, isStreamRequested);
 
   } catch (err) {
     console.error('Error handling /api/chat request:', err.message);
@@ -698,7 +1205,8 @@ const {
   createFaqAction,
   updateFaqAction,
   deleteFaqAction,
-  deleteFaqVariantAction
+  deleteFaqVariantAction,
+  moveFaqVariantAction
 } = require('./scripts/review-candidates');
 
 function reloadFaqEntries() {
@@ -892,6 +1400,17 @@ app.get('/api/admin/stats', (req, res) => {
   }
 });
 
+// 1b. GET /api/admin/analytics (Recruiter Intent & Telemetry)
+app.get('/api/admin/analytics', (req, res) => {
+  try {
+    const analytics = generateRecruiterAnalytics();
+    return res.status(200).json({ success: true, ...analytics });
+  } catch (err) {
+    console.error('[Admin API Error] GET /api/admin/analytics:', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // 2. GET /api/admin/candidates
 app.get('/api/admin/candidates', (req, res) => {
   try {
@@ -999,6 +1518,26 @@ app.delete('/api/admin/faqs/:id/variants', (req, res) => {
   }
 });
 
+// 4f. POST /api/admin/faqs/move-variant (Move Question Variant Between FAQs)
+app.post('/api/admin/faqs/move-variant', (req, res) => {
+  try {
+    const { sourceFaqId, targetFaqId, variantText } = req.body || {};
+    if (!sourceFaqId || !targetFaqId || !variantText) {
+      return res.status(400).json({
+        success: false,
+        error: 'sourceFaqId, targetFaqId, and variantText are required in JSON body.'
+      });
+    }
+
+    const result = moveFaqVariantAction(sourceFaqId, targetFaqId, variantText);
+    reloadFaqEntries();
+    return res.status(200).json(result);
+  } catch (err) {
+    console.error('[Admin API Error] POST /api/admin/faqs/move-variant:', err.message);
+    return res.status(400).json({ success: false, error: err.message });
+  }
+});
+
 // 5. GET /api/admin/log
 app.get('/api/admin/log', (req, res) => {
   try {
@@ -1070,13 +1609,25 @@ app.post('/api/admin/keep', (req, res) => {
   }
 });
 
-// Start Express server
-app.listen(PORT, () => {
+// Keep development services on loopback while allowing cloud hosts to bind externally.
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+app.listen(PORT, HOST, () => {
   console.log(`\n==================================================`);
   console.log(` Moses AI Assistant Brain Backend (Phase 2)`);
-  console.log(` Running on: http://localhost:${PORT}`);
-  console.log(` Health Check: http://localhost:${PORT}/api/health`);
-  console.log(` Chat Endpoint: POST http://localhost:${PORT}/api/chat`);
-  console.log(` Admin Console: http://localhost:${PORT}/admin/`);
+  console.log(` Running on: http://127.0.0.1:${PORT} (and http://localhost:${PORT})`);
+  console.log(` Health Check: http://127.0.0.1:${PORT}/api/health`);
+  console.log(` Chat Endpoint: POST http://127.0.0.1:${PORT}/api/chat`);
+  console.log(` Admin Console: http://127.0.0.1:${PORT}/admin/`);
+  console.log(` Hub Launcher: http://127.0.0.1:${PORT}/hub`);
   console.log(`==================================================\n`);
+
+  // Warm up Governance in-memory cache asynchronously
+  setTimeout(() => {
+    try {
+      getGovernanceStats();
+      console.log('[Governance] In-memory candidate cache warmed up successfully.');
+    } catch (e) {
+      console.warn('[Governance] Warmup warning:', e.message);
+    }
+  }, 100);
 });

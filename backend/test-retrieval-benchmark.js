@@ -61,7 +61,7 @@ const delay = (ms) => new Promise(r => setTimeout(r, ms));
 // Percentile helper
 function getPercentile(arr, p) {
   if (arr.length === 0) return 0;
-  const sorted = [...arr].sort((a, b) => a - b);
+  const sorted = arr.toSorted((a, b) => a - b);
   const index = Math.ceil((p / 100) * sorted.length) - 1;
   return sorted[Math.max(0, index)];
 }
@@ -69,7 +69,7 @@ function getPercentile(arr, p) {
 // Math stats helper
 function calcStats(numbers) {
   if (numbers.length === 0) return { minMs: 0, maxMs: 0, meanMs: 0, medianMs: 0, p95Ms: 0 };
-  const sorted = [...numbers].sort((a, b) => a - b);
+  const sorted = numbers.toSorted((a, b) => a - b);
   const sum = sorted.reduce((a, b) => a + b, 0);
   return {
     minMs: sorted[0],

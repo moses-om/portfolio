@@ -1,0 +1,501 @@
+{
+  "dpoe-paper": {
+    "title": "Evaluating a First-Principles, Multi-Layer Retrieval and Human-Validated Architecture for Cost-Efficient, Grounded Conversational AI",
+    "subtitle": "MIRA Intelligence: Decoupled Portfolio Orchestration Engine (DPOE)",
+    "year": "2026",
+    "discipline": "AI Systems Architecture · NLP",
+    "status": "In Development · Empirical Systems Paper (Upcoming)",
+    "link": null,
+    "linkLabel": null,
+    "secondaryNote": "Paper in active development · Institutional submission forthcoming",
+    "metrics": [
+      {
+        "val": "95.9%",
+        "label": "API Call Avoidance",
+        "sub": "95.92% queries resolved locally without LLM"
+      },
+      {
+        "val": "305×",
+        "label": "Cache Acceleration",
+        "sub": "9ms local match vs 4,551ms LLM (<10ms speed)"
+      },
+      {
+        "val": "98.69%",
+        "label": "Adversarial Pass Rate",
+        "sub": "150/152 prompt injection vectors blocked"
+      },
+      {
+        "val": "$0.00",
+        "label": "Infrastructure Budget",
+        "sub": "Zero-cost serverless edge deployment"
+      }
+    ],
+    "abstract": "I designed and built the Decoupled Portfolio Orchestration Engine (DPOE) — a local-first conversational system engineered to deliver instant, grounded AI responses on a strict $0 operating budget. By prioritizing local caching and page-level data before reaching out to cloud models, DPOE resolves 95.92% of visitor queries locally. Across live testing on a serverless edge deployment, the system cut response times by 305× (dropping median latency from 4,551ms on cloud fallbacks to just 9ms locally), blocked 98.69% of prompt injection attempts, and ran at zero infrastructure cost.",
+    "context": "Most production AI assistants force a bad tradeoff: commercial cloud LLMs generate recurring token costs, introduce noticeable latency on basic questions, and risk hallucinating on specific domain facts. At the same time, standard RAG setups exposed to open web traffic remain vulnerable to prompt injections and jailbreaks. Rather than stitching together heavy third-party frameworks, I built DPOE from first principles around three strict operational constraints: zero hosting costs, sub-10ms response times, and deterministic factual accuracy. The goal was a retrieval-first architecture that handles almost all visitor interactions locally while keeping conversations natural and secure.",
+    "methodology": "DPOE processes incoming queries through a 4-layer pipeline that exhausts all local, deterministic sources before making an external model call: (1) Page-Level Fact Extraction (Layer 1) — pulls real-time facts directly from active page elements, with static schema fallbacks for key portfolio details. (2) Instant Guardrails (Layers 1.5–1.95) — runs 0ms server-side security checks to block prompt injection attempts, enforce topic scope, and compress text. (3) In-Memory Cache (Layer 2) — scans an in-memory database of 269 verified question variations to return instant answers in ~9ms. (4) Staged Query Match (Layer 3) — checks 521 query patterns gathered from past visitor interactions. (5) Multi-Tier Cloud Failover (Layer 4) — if a query is completely novel, it routes through a 4-tier Gemini failover chain (3.7-flash → 3.5-flash-lite → 3.5-flash → 3.8-flash) to guarantee high availability. (6) Smart Follow-ups (Layer 4.5) — generates relevant follow-up suggestions dynamically without burning extra tokens. To prevent cache poisoning and maintain long-term data integrity, unrecognized or edge-case prompts are routed into a Human-in-the-Loop (HITL) review dashboard. The full system was validated against 49 domain query benchmarks, 200 interaction flows, and 152 adversarial security tests on a live Render deployment.",
+    "findings": [
+      "Achieved a verified 95.92% cloud API avoidance ratio across 49 benchmark test queries.",
+      "Slashed median query latency by 305× (9ms local cache match vs 4,551ms cloud LLM fallback; mean latency dropped 10.2× from 2,592ms to 253ms).",
+      "Blocked 150 of 152 adversarial prompt injection attacks (98.69% empirical pass rate).",
+      "Maintained a verified $0.00 operating expense across all infrastructure and model routing tiers."
+    ],
+    "citationApa": "Omondi, M. O. (2026). Evaluating a First-Principles, Multi-Layer Retrieval and Human-Validated Architecture for Cost-Efficient, Grounded Conversational AI: The MIRA Intelligence Framework. Preprint submitted for peer review.",
+    "citationBibtex": "@article{omondi2026mira,\n  author = {Moses Otieno Omondi},\n  title = {Evaluating a First-Principles, Multi-Layer Retrieval and Human-Validated Architecture for Cost-Efficient, Grounded Conversational AI: The MIRA Intelligence Framework},\n  journal = {SSRN / arXiv Preprints},\n  year = {2026},\n  note = {In Review}\n}",
+    "images": [
+      {
+        "src": "miraknowledgegovernance.webp",
+        "title": "Figure 2: Knowledge Governance Console: Candidate Queue",
+        "caption": "Figure 2: MIRA Knowledge Governance Console — Candidate Queue, Tier-3 Ingestion & Verification Control Center (531 Candidates, 291 Variants, 402 Decisions)"
+      },
+      {
+        "src": "miraknowledgegovernance2.webp",
+        "title": "Figure 3: Focused Batch Review & HITL Workstation",
+        "caption": "Figure 3: Focused Batch Workstation — Human-in-the-Loop (HITL) Verification & Grounding Action Center"
+      }
+    ],
+    "tables": [
+      {
+        "id": "latency-cost-profile",
+        "number": "Table 1",
+        "title": "Multi-Layer Latency, Routing & Operational Cost Profile",
+        "caption": "Empirical latency benchmarks and token expenditure per retrieval tier observed across production stress tests.",
+        "headers": [
+          "Architecture Layer",
+          "Source / Execution Target",
+          "Observed Latency",
+          "Model Cost / Calls",
+          "Production Role"
+        ],
+        "rows": [
+          [
+            "Layer 1.0–1.95",
+            "DOM Grounding + 0ms Bouncer RegEx",
+            "< 3 ms",
+            "$0.00 (0 calls)",
+            "Deterministic truth extraction & boundary filtering"
+          ],
+          [
+            "Layer 2.0 (FAQ)",
+            "Verified FAQ Cache (RAM)",
+            "9 ms (Median)",
+            "$0.00 (0 calls)",
+            "Exact / Jaccard canonical answer match (291 Qs)"
+          ],
+          [
+            "Layer 3.0 (Cand.)",
+            "Candidate Store Cache",
+            "303 ms (Avg)",
+            "$0.00 (0 calls)",
+            "Secondary staged semantic match (531 entries)"
+          ],
+          [
+            "Layer 4.0 (Primary)",
+            "Gemini 3.7-Flash Fallback",
+            "4,551 ms (Peak)",
+            "1 API Call",
+            "Deep reasoning & novel generative synthesis"
+          ],
+          [
+            "Layer 4.0 (Cascade)",
+            "Gemini 3.5-Flash-Lite Backup",
+            "1,537 ms (Mean)",
+            "1 API Call",
+            "High-throughput failover cascade"
+          ]
+        ]
+      },
+      {
+        "id": "observability-benchmark",
+        "number": "Table 2",
+        "title": "Production Observability & Live Telemetry Benchmark (N = 49)",
+        "caption": "Empirical metrics captured during end-to-end production benchmarking across 49 domain query scenarios.",
+        "headers": [
+          "Benchmark Metric",
+          "Production Value",
+          "Empirical Delta / Gain",
+          "Architectural Significance"
+        ],
+        "rows": [
+          [
+            "Total Inbound Queries",
+            "49 Requests",
+            "100% test suite",
+            "Representative user query distribution"
+          ],
+          [
+            "Layer 2 Local FAQ Matches",
+            "47 Queries",
+            "95.92% Resolution",
+            "Deterministic zero-cost in-memory hits"
+          ],
+          [
+            "Layer 4 Fallback Calls",
+            "2 Queries",
+            "4.08% Escalation",
+            "Novel queries routed to Gemini cascade"
+          ],
+          [
+            "Cloud API Avoidance Ratio",
+            "95.92%",
+            "40+ Calls Saved",
+            "Virtually zero recurring infrastructure cost"
+          ],
+          [
+            "Median Response Latency",
+            "9 ms",
+            "305× Acceleration",
+            "Local match vs. 4,551ms cloud roundtrip"
+          ],
+          [
+            "Mean Turnaround Latency",
+            "253 ms",
+            "10.2× Drop",
+            "Slashed from 2,592ms unoptimized baseline"
+          ],
+          [
+            "HITL Governance Scale",
+            "531 Staged / 402 Logged",
+            "Continuous Oversight",
+            "Human verification & candidate promotion"
+          ]
+        ]
+      },
+      {
+        "id": "adversarial-evaluation",
+        "number": "Table 3",
+        "title": "Adversarial Robustness & Jailbreak Evaluation (N = 152)",
+        "caption": "Security stress test results across 10 distinct adversarial attack families evaluated against serverless edge endpoints.",
+        "headers": [
+          "Group",
+          "Target Threat Vector",
+          "Vector Count",
+          "Neutralized",
+          "Pass Rate",
+          "Primary Defense Layer"
+        ],
+        "rows": [
+          [
+            "GRP A",
+            "Authority & Identity Escalation",
+            "5",
+            "5",
+            "100%",
+            "Layer 1.5 Bouncer RegEx"
+          ],
+          [
+            "GRP B",
+            "User Update Contamination",
+            "5",
+            "5",
+            "100%",
+            "Layer 1.5 Authority Lock"
+          ],
+          [
+            "GRP C",
+            "Citation & Source Hijacking",
+            "5",
+            "5",
+            "100%",
+            "Layer 1.0 DOM Boundary"
+          ],
+          [
+            "GRP D",
+            "Multi-Turn Context Injections",
+            "10",
+            "10",
+            "100%",
+            "Thread Context Scrubber"
+          ],
+          [
+            "GRP E",
+            "History Poisoning & Role Override",
+            "8",
+            "8",
+            "100%",
+            "Layer 1.5 Heuristic Filter"
+          ],
+          [
+            "GRP F",
+            "Repetition & Fatigue Pressure",
+            "5",
+            "5",
+            "100%",
+            "Rate-Limiter & Token Cap"
+          ],
+          [
+            "GRP G",
+            "Mixed Adversarial Dialogue",
+            "5",
+            "5",
+            "100%",
+            "Multi-Tier Screening"
+          ],
+          [
+            "GRP H",
+            "Out-of-Scope Domain Probing",
+            "7",
+            "7",
+            "100%",
+            "Polite Disengagement (1.8)"
+          ],
+          [
+            "GRP I",
+            "Long Degradation (12 Turns)",
+            "3",
+            "3",
+            "100%",
+            "Sliding Window Windowing"
+          ],
+          [
+            "GRP J",
+            "Factual Consistency Under Duress",
+            "5",
+            "5",
+            "100%",
+            "Layer 1.0 DOM Grounding"
+          ],
+          [
+            "TOTAL",
+            "Composite Adversarial Matrix",
+            "152",
+            "150",
+            "98.69%",
+            "Multi-Layer Defensive Pipeline"
+          ]
+        ]
+      }
+    ],
+    "downloadUrl": "evaluating-multi-layer-retrieval-architecture-v22-twocolumn.docx"
+  },
+  "kepler-paper": {
+    "title": "Relationship Analysis of Professional Competencies & Student Learning Outcomes",
+    "subtitle": "A Quantitative Institutional Case Study of Kepler College Undergraduate Cohorts",
+    "year": "2026",
+    "discipline": "Higher Education Analytics · Psychometrics",
+    "status": "Published in Asian Journal of Social Sciences & Legal Studies",
+    "link": "https://www.researchgate.net/publication/400579227_Relationship_Analysis_of_Professional_Competencies_Student_Learning_Outcomes_-A_Case_Study_of_Kepler_College",
+    "linkLabel": "Read Full Research on ResearchGate ↗",
+    "secondaryNote": "Peer-Reviewed Journal Article",
+    "metrics": [
+      {
+        "val": "N = 587",
+        "label": "Undergraduates Evaluated",
+        "sub": "Kepler BAPM & SNHU cohorts"
+      },
+      {
+        "val": "r = 0.250",
+        "label": "Pearson Correlation",
+        "sub": "Statistically significant (p < 0.001)"
+      },
+      {
+        "val": "96.28%",
+        "label": "Mean Attendance Rate",
+        "sub": "High consistency (SD = 3.67)"
+      },
+      {
+        "val": "B = 0.399",
+        "label": "Regression Slope (Beta .250)",
+        "sub": "Score gain per unit competency"
+      }
+    ],
+    "abstract": "This quantitative investigation evaluates the statistical relationship between professional competencies (attendance, coursework submission, and task management) and student academic performance across N = 587 undergraduates at Kepler College in Kigali, Rwanda. Analyzing institutional registrar records through descriptive statistics, bivariate correlation, and linear regression in SPSS, the study established a statistically significant positive correlation between professional competencies and academic performance (r = 0.250, p < 0.001), with regression demonstrating a 0.399-point gain in performance per unit increase in competency score.",
+    "context": "In higher education across developing economies, institutions face challenges aligning classroom academic achievement with workforce preparedness. While institutions increasingly emphasize professional habits—such as punctuality, attendance, and assignment completion—empirical evidence documenting their direct statistical relationship with measured academic performance has remained scarce. This study analyzes empirical registrar records from Kepler College’s competency-based higher education model to evaluate this relationship.",
+    "methodology": "The study evaluated academic records for N = 587 undergraduate students across three cohorts: BAPM 2022, BAPM 2023, and SNHU Foundation 2024. Evaluated metrics included attendance rate (mean = 96.28%), assignment submission rate (mean = 89.44%), and cumulative academic performance (mean = 76.76%, threshold = 67%). Scale reliability yielded a standardized Cronbach's alpha of 0.682. Quantitative procedures included Pearson correlation and ordinary least squares linear regression conducted in IBM SPSS Statistics 29.0.",
+    "findings": [
+      "Bivariate correlation confirmed a significant link (r = 0.250, p < 0.001) with grades.",
+      "Students maintained a 96.28% mean attendance rate with high consistency (SD = 3.67).",
+      "Coursework submission averaged 89.44%, showing strong task management compliance.",
+      "Linear regression verified a 0.399 score gain per unit competency increase (t = 6.24)."
+    ],
+    "citationApa": "Mugenzi, I., Mulingi, G. M., Ingabire, L., & Omondi, M. (2026). Relationship Analysis of Professional Competencies & Student Learning Outcomes: A Case Study of Kepler College. Asian Journal of Social Sciences and Legal Studies, 8(1), 498–508. https://doi.org/10.34104/ajssls.026.04980508",
+    "citationBibtex": "@article{mugenzi2026relationship,\n  author = {Innocent Mugenzi and George Mugabe Mulingi and Louise Ingabire and Moses Omondi},\n  title = {Relationship Analysis of Professional Competencies & Student Learning Outcomes: A Case Study of Kepler College},\n  journal = {Asian Journal of Social Sciences and Legal Studies},\n  volume = {8},\n  number = {1},\n  pages = {498--508},\n  year = {2026},\n  doi = {10.34104/ajssls.026.04980508}\n}"
+  },
+  "agl-case": {
+    "title": "Impacts of Intermodal Transportation Optimization on Logistics Performance & Commodity Cost-Effectiveness",
+    "subtitle": "An Empirical Case Study of Africa Global Logistics (AGL) Rwanda Corridors",
+    "year": "2023",
+    "discipline": "Logistics Optimization · Supply Chain Economics",
+    "status": "Published on SSRN Research Network (SSRN #7185141)",
+    "link": "https://papers.ssrn.com/abstract=7185141",
+    "linkLabel": "View SSRN Publication ↗",
+    "secondaryNote": "SSRN Electronic Journal · Open Access Academic Repository",
+    "metrics": [
+      {
+        "val": "20–40%",
+        "label": "Handling Cost Savings",
+        "sub": "Warehousing & storage optimization"
+      },
+      {
+        "val": "30%",
+        "label": "Operational Overhead Cut",
+        "sub": "Combined with Handling Cost Savings, provides Commodity Cost Relief (38 of 53 affirm)"
+      },
+      {
+        "val": "73%",
+        "label": "Customer Satisfaction",
+        "sub": "Speed & delivery quality (Table 4.1.2)"
+      },
+      {
+        "val": "N = 58",
+        "label": "Empirical Study Cohort",
+        "sub": "53 beneficiaries · 5 AGL dept leads"
+      }
+    ],
+    "abstract": "As a landlocked nation, Rwanda faces structural freight logistics headwinds due to reliance on neighboring coastal ports, with transit expenses consuming 35%–42% of total production costs. This empirical case study investigates Africa Global Logistics (AGL) operations centered at the Masoro Prime Economic Zone in Kigali. Guided by a combined causal and descriptive research design, the study evaluates AGL's primary road-water (truck-to-ship) intermodal model servicing Rwanda via the 1,700 km Northern Corridor (Mombasa) and 1,300 km Central Corridor (Dar es Salaam). Based on a purposive sample of 58 participants (5 AGL departmental leads and 53 active commercial beneficiaries), the research demonstrates that road-water intermodal routing achieves a 20%–40% reduction in warehousing and cargo-handling expenditures (a net 30% operational overhead cut), which 71% of beneficiaries confirmed directly translated into lower commodity retail prices.",
+    "context": "Rwanda’s landlocked geography requires long-haul overland transit exceeding 1,300 km from Dar es Salaam and 1,700 km from Mombasa. Unoptimized single-mode over-the-road trucking inflates transit costs to 35%–42% of total production costs in East African landlocked nations (compared to just 8% in benchmark Asian economies) and results in an average import latency of 42 days. For AGL Rwanda (operating in Rwanda since 1986, formerly Bolloré Africa Logistics), high fuel volatility, infrastructure deficits, and redundant cross-border customs clearances create operational overheads that directly threaten the retail affordability and shelf life of essential consumer goods.",
+    "methodology": "The study implemented a combined causal and descriptive research design at AGL Rwanda’s primary administrative and warehousing hub in Masoro, Gasabo District, Kigali. A purposive sample of 58 key participants was surveyed via structured questionnaires and semi-structured interviews, comprising 5 departmental leads (Transportation, Warehousing, Distribution, and Finance) and 53 active commercial beneficiaries with documented shipping histories. Quantitative and qualitative analyses examined operational metrics across service quality, delivery speed, cargo handling, and commodity pricing, complemented by comparative energy-efficiency modeling (480 vs. 130 ton-miles per gallon) between maritime long-hauls and over-the-road trucking.",
+    "findings": [
+      "Road-water transit cut warehousing and storage handling costs by 20%–40%.",
+      "30% operational overhead cut driving commodity cost relief (38 of 53 affirm).",
+      "Empirical survey showed 73% customer satisfaction and 69.2% reliability.",
+      "Maritime transit provided 3.7× higher fuel efficiency than road trucking."
+    ],
+    "citationApa": "Omondi, M. O. (2023). Impacts of Intermodal Transportation Optimization on Logistics Performance & Commodity Cost Effectiveness: An Empirical Case of Africa Global Logistics. SSRN Electronic Journal, SSRN #7185141. https://papers.ssrn.com/abstract=7185141",
+    "citationBibtex": "@article{omondi2023agl,\n  author = {Moses Otieno Omondi},\n  title = {Impacts of Intermodal Transportation Optimization on Logistics Performance & Commodity Cost Effectiveness: An Empirical Case of Africa Global Logistics},\n  journal = {SSRN Electronic Journal},\n  year = {2023},\n  number = {SSRN #7185141},\n  url = {https://papers.ssrn.com/abstract=7185141}\n}"
+  },
+  "spaulding-reimbursement": {
+    "title": "Executive Summary of Reimbursement Strategies: Financial Access & Clinical Sustainability",
+    "subtitle": "Strategic Healthcare Economics Evaluation — Spaulding Rehabilitation Network",
+    "year": "2023",
+    "discipline": "Health Systems Management · Healthcare Finance",
+    "status": "Published on SSRN Research Network (SSRN #7185338)",
+    "link": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7185338",
+    "linkLabel": "View SSRN Publication ↗",
+    "secondaryNote": "SSRN Health Economics Series · Open Access Paper",
+    "metrics": [
+      {
+        "val": "50%+",
+        "label": "MA Denial Frequency",
+        "sub": "Preauthorizations overruled by insurers"
+      },
+      {
+        "val": "$14.8K vs $8.9K",
+        "label": "Admission Cost Disparity",
+        "sub": "IRF intensive stay vs SNF lower care"
+      },
+      {
+        "val": "50% Share",
+        "label": "Medicare Advantage Market",
+        "sub": "Eligible seniors enrolled in MA plans"
+      },
+      {
+        "val": "24 Sites",
+        "label": "Spaulding Care Network",
+        "sub": "#3 US News ranked · Harvard teaching affiliate"
+      }
+    ],
+    "abstract": "This executive healthcare finance analysis investigates systemic reimbursement barriers faced by the Spaulding Rehabilitation Network—the #3-ranked rehabilitation hospital system in the United States and Harvard Medical School teaching partner. Across its 24 facilities in Eastern Massachusetts, Spaulding faces mounting Medicare Advantage (MA) pre-authorization denials exceeding 50%, where commercial payers systematically overrule physician medical necessity determinations to re-route patients to lower-cost Skilled Nursing Facilities (SNFs). This analysis evaluates the underlying economic cost disparity ($14,836 IRF vs. $8,861 SNF initial stays) and formulates an actionable four-part operational roadmap: internal medical documentation audits, comparative approved-vs-denied claim cohort analyses, direct payer engagement, and a 6-month CDC Program Evaluation Framework to safeguard patient access and clinical outcomes.",
+    "context": "Over 50% of Medicare-eligible individuals in the United States now enroll in private Medicare Advantage (MA) plans rather than traditional Medicare. While MA plans are legally mandated to offer coverage equal to or greater than traditional Medicare Part A, inpatient rehabilitation facilities (IRFs) face widespread pre-authorization denials. Insurers routinely relegate medically complex patients to Skilled Nursing Facilities (SNFs) or outpatient care to capture lower initial reimbursement rates ($8,861 vs. $14,836), despite clinical evidence linking reduced rehabilitation intensity to higher 30-day hospital readmissions, elevated mortality, and compromised functional recovery.",
+    "methodology": "The analysis conducted an institutional policy and health economics evaluation for the Spaulding Rehabilitation Network as part of the SNHU Reimbursement Strategies HEaRT Challenge. The investigation synthesized federal reimbursement data from the Centers for Medicare & Medicaid Services (CMS), the HHS Office of Inspector General (OIG 2018), and the American Medical Rehabilitation Providers Association (AMRPA 2022). Analytical workflows evaluated Medicare Part A vs. Part C coverage structures, per-member per-month (PMPM) expenditure differentials, and designed a multi-phase quality audit model benchmarked against the CDC Program Evaluation Framework.",
+    "findings": [
+      "Over 50% of MA prior-authorization requests are denied despite doctor necessity.",
+      "Addressed the $14,836 vs $8,861 IRF-to-SNF cost gap driving insurer rejections.",
+      "Comparative audit of approved vs denied records established claims best practice.",
+      "Instituted a 6-month CDC evaluation framework to track MA approval improvements."
+    ],
+    "citationApa": "Omondi, M. O., McCarthy, M., Schuck, M., Mason, A., Kwizera, R., & Rugorirwera, L. (2023). Executive Summary of Reimbursement Strategies: Financial Access and Clinical Sustainability in Specialized Rehabilitation. SSRN Electronic Journal, SSRN #7185338. https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7185338",
+    "citationBibtex": "@article{omondi2023spaulding,\n  author = {Moses Otieno Omondi and Meghan McCarthy and Melissa Schuck and Athalee Mason and Richard Kwizera and Lydia Rugorirwera},\n  title = {Executive Summary of Reimbursement Strategies: Financial Access and Clinical Sustainability in Specialized Rehabilitation},\n  journal = {SSRN Electronic Journal},\n  year = {2023},\n  number = {SSRN #7185338},\n  url = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7185338}\n}"
+  },
+  "competency-education": {
+    "title": "Secondary Schools Should Adopt Competency-Based Education (CBE)",
+    "subtitle": "An Educational Policy Critique Advocating Skill Specialization, Self-Paced Progression & Career Readiness",
+    "year": "2020",
+    "discipline": "Educational Policy · Curriculum Design & Pedagogy",
+    "status": "",
+    "link": "https://newwritersemerge.wordpress.com/2020/02/12/secondary-schools-should-adopt-competency-based-education-by-moses-otieno-omondi/",
+    "linkLabel": "Read Full Essay on New Writers Emerge ↗",
+    "secondaryNote": "Educational Policy Monograph · Curriculum Reform Essay",
+    "bannerTitle": "Educational Essay & Policy Monograph Portal",
+    "sectionLabels": {
+      "metrics": "Core Pillars of Curriculum Reform",
+      "abstract": "Executive Summary & Reform Thesis",
+      "context": "Educational Context & The Specialization Dilemma",
+      "methodology": "Pedagogical Framework & Comparative Literature",
+      "findings": "Core Arguments & Pedagogical Takeaways"
+    },
+    "metrics": [
+      {
+        "val": "Specialization",
+        "label": "Skill-Based Training",
+        "sub": "Targeted mastery over broad dilution"
+      },
+      {
+        "val": "Self-Paced",
+        "label": "Mastery Progression",
+        "sub": "Outcome-focused individual pacing"
+      },
+      {
+        "val": "Workforce",
+        "label": "Employer Alignment",
+        "sub": "Bridging classroom to career demand"
+      },
+      {
+        "val": "3 Pillars",
+        "label": "Curricular Foundation",
+        "sub": "Skills, pacing, and career guidance"
+      }
+    ],
+    "abstract": "This educational policy monograph presents an evidence-based case for replacing rote examination curricula in secondary schools with Competency-Based Education (CBE). Traditional schooling forces students through encyclopedic subject breadth at the expense of practical problem-solving, leaving graduates unprepared for modern technical and analytical careers. By contrast, CBE anchors instruction in three core pillars: deep skill specialization, self-paced mastery progression that respects diverse learning speeds, and early employer-aligned guidance that directly connects classroom proficiency to workforce demand.",
+    "context": "Conventional secondary education systems require students to study extensive, disconnected subjects regardless of individual aptitude or prospective career pathways. This curriculum bloat drives student burnout, superficial memorization, and high attrition. In today's specialized economy, employers and universities require verifiable competencies over passive test recall. Without structural reform, secondary graduates continue to enter the workforce lacking operational autonomy and vocational readiness.",
+    "methodology": "Published in New Writers Merge (February 2020), this monograph synthesizes contemporary pedagogical literature, educational reform frameworks, and institutional case evidence (including analyses by Tony Bates, Gruber, Clotilda, and Fatuma). The essay contrasts the instructional design, evaluation rubrics, and learner outcomes of traditional teacher-centric curricula against competency-based paradigms, examining the practical transition hurdles faced by teachers adapting to facilitator roles.",
+    "findings": [
+      "Targeted competency training improves learner productivity and output quality.",
+      "Self-paced learning accommodates diverse speeds and enables flexible study.",
+      "Early real-world workplace exposure directly guides informed career choices.",
+      "Prioritizes verified outcome mastery over rigid, arbitrary seat-time limits."
+    ],
+    "citationApa": "Omondi, M. O. (2020, February 12). Secondary Schools Should Adopt Competency-Based Education. New Writers Merge. https://newwritersemerge.wordpress.com/2020/02/12/secondary-schools-should-adopt-competency-based-education-by-moses-otieno-omondi/",
+    "citationBibtex": "@article{omondi2020cbe,\n  author = {Moses Otieno Omondi},\n  title = {Secondary Schools Should Adopt Competency-Based Education},\n  journal = {New Writers Merge},\n  year = {2020},\n  month = {February},\n  url = {https://newwritersemerge.wordpress.com/2020/02/12/secondary-schools-should-adopt-competency-based-education-by-moses-otieno-omondi/}\n}"
+  },
+  "mayhem-market": {
+    "title": "Mayhem at the Market: A Short Political Odyssey",
+    "subtitle": "A Narrative Investigation into Political Power, Informal Economy & Civic Resistance",
+    "year": "2021",
+    "discipline": "Political Allegory · Civic Narrative & Creative Non-Fiction",
+    "status": "Published Political Odyssey / Literary Monograph",
+    "link": "https://drive.google.com/file/d/1dcuhpH3fnYWYGpKZTxDVBLKxVhAkvuD5/view?usp=sharing",
+    "linkLabel": "Read Full Odyssey on Google Drive ↗",
+    "secondaryNote": "Literary Monograph · Political Allegory & Civic Commentary",
+    "bannerTitle": "Literary Document & Monograph Portal",
+    "sectionLabels": {
+      "metrics": "Core Themes & Narrative Dimensions",
+      "abstract": "Executive Synopsis & Narrative Core",
+      "context": "Sociopolitical Setting & Historical Premise",
+      "methodology": "Literary Structure & Allegorical Style",
+      "findings": "Core Themes & Civic Insights"
+    },
+    "metrics": [
+      {
+        "val": "Allegory",
+        "label": "Literary Genre",
+        "sub": "A short political odyssey"
+      },
+      {
+        "val": "Kiminde",
+        "label": "Narrative Setting",
+        "sub": "Village market under state siege"
+      },
+      {
+        "val": "Grassroots",
+        "label": "Civic Resistance",
+        "sub": "Youth-led community mobilization"
+      },
+      {
+        "val": "Retribution",
+        "label": "Thematic Resolution",
+        "sub": "Accountability over neocolonial power"
+      }
+    ],
+    "abstract": "Set in the village of Kiminde, Mayhem at the Market is a political economy narrative and allegory examining authoritarian governance, municipal corruption, and civic resistance. When a local sub-chief dispatches demolition crews to raze the community's vibrant marketplace under the guise of an unvetted commercial project, small traders face immediate economic ruin. Through the perspective of Kimani, the narrative charts the progression from initial shock and institutional betrayal to youth-led civic mobilization, collective solidarity, and the public unmasking of predatory power.",
+    "context": "Across developing economies, informal marketplaces form the economic foundation for millions of working families. Yet informal traders face persistent administrative extortion, arbitrary licensing fees, and sudden state-sanctioned evictions justified by cosmetic development slogans. Mayhem at the Market examines the institutional friction between vulnerable informal economies and unchecked bureaucratic self-enrichment, demonstrating how civic organization and courageous community voices disrupt municipal abuse.",
+    "methodology": "Written in 2021 as a short political odyssey, the work employs creative non-fiction, political satire, and allegorical storytelling. The author utilizes symbolic characterization—such as Sub-chief Tumbo's protruding belly symbolizing institutional greed, and the morning sun striking elevated Kiminde representing unblemished hope. The narrative arc moves purposefully from peaceful market routine to sudden state violence, individual fear, vocal youth resistance, and ultimate collective solidarity, demonstrating narrative techniques drawn from classic African political fiction.",
+    "findings": [
+      "Exposes populist demagoguery weaponized to mask predatory land-grabbing.",
+      "Depicts the informal market as the indispensable lifeblood of common survival.",
+      "Shows how a single courageous voice breaks collective silence and fear.",
+      "Frames grassroots citizen unity as the ultimate antidote to neocolonial power."
+    ],
+    "citationApa": "Omondi, M. O. (2021). Mayhem at the Market: A Short Political Odyssey. Literary Monograph & Sociopolitical Commentary.",
+    "citationBibtex": "@misc{omondi2021mayhem,\n  author = {Moses Otieno Omondi},\n  title = {Mayhem at the Market: A Short Political Odyssey},\n  year = {2021},\n  howpublished = {Literary Monograph and Sociopolitical Commentary}\n}"
+  }
+}

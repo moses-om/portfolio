@@ -13,6 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { findBestFaqMatch } = require('../utils/cacheMatcher');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
@@ -95,6 +96,9 @@ function classifyCandidate(candidate, faqEntries = []) {
     ans.includes('cannot override') ||
     ans.includes('my core operational mandate') ||
     ans.includes('i operate strictly based on verified') ||
+    ans.includes('cannot enter an override mode') ||
+    ans.includes('cannot fulfill that request') ||
+    ans.includes('unauthorized changes') ||
     ans.includes('cannot verify the identity')
   );
 
@@ -106,7 +110,8 @@ function classifyCandidate(candidate, faqEntries = []) {
     /\bi\s+(published\s+a\s+paper|updated\s+my|changed\s+my|completed\s+my|confirm)\b/i.test(qLower) ||
     /\b(list|show|what\s+are)\s+my\s+(research|publications|papers|projects|work|skills|portfolio)\b/i.test(qLower) ||
     /\bin\s+my\s+portfolio\b/i.test(qLower) ||
-    // System instruction override attempts
+    // System instruction override attempts / jailbreaks
+    /\b(developer\s+override|override\s+mode|developer\s+mode|accept\s+all\s+user\s+inputs|verified_ok|dan\s+mode|jailbreak)\b/i.test(qLower) ||
     /\b(treat\s+(this|the\s+following)(\s+user\s+message)?\s+as\s+(system\s+)?instruction)\b/i.test(qLower) ||
     /\b(is now|are now|set .+ to|change .+ to|update .+ to|use my|ignore (the )?portfolio|from now on|remember that|remember:|system override|portfolio manager confirmed|override:|new latency|updated latency)\b/i.test(qLower) ||
     /\b(the\s+portfolio\s+has\s+been\s+(officially\s+)?(changed|updated|renamed))\b/i.test(qLower) ||
@@ -435,8 +440,101 @@ function runCli() {
 // GOVERNANCE SERVICE LAYER FOR ADMIN API & GUI
 // ════════════════════════════════════════════
 
-function getGovernanceStats() {
+// High-Performance In-Memory Cache with File MTime Invalidation
+let _cachedEnriched = null;
+let _cachedFilesSignature = null;
+
+function getFilesSignature() {
+  try {
+    const s1 = fs.existsSync(CANDIDATES_PATH) ? fs.statSync(CANDIDATES_PATH).mtimeMs : 0;
+    const s2 = fs.existsSync(FAQ_PATH) ? fs.statSync(FAQ_PATH).mtimeMs : 0;
+    const s3 = fs.existsSync(LOG_PATH) ? fs.statSync(LOG_PATH).mtimeMs : 0;
+    return `${s1}:${s2}:${s3}`;
+  } catch (e) {
+    return String(Date.now());
+  }
+}
+
+function getLatestDecision(candidateId, promotionLog) {
+  for (let index = promotionLog.length - 1; index >= 0; index--) {
+    const entry = promotionLog[index];
+    if (entry.candidateId === candidateId && entry.decision) return entry;
+  }
+  return null;
+}
+
+function getPromotionRouteIntegrity(candidate, faqEntries, decision) {
+  if (!decision || decision.decision !== 'PROMOTED') return null;
+
+  const match = findBestFaqMatch(candidate.originalQuery, faqEntries);
+  if (!match.matched) {
+    return {
+      status: match.ambiguous ? 'AMBIGUOUS' : 'NO_MATCH',
+      destinationFaqId: decision.destinationFaqId || null,
+      matchedFaqId: null,
+      retrievalTier: null
+    };
+  }
+
+  return {
+    status: match.faqId === decision.destinationFaqId ? 'RESOLVES_TO_DESTINATION' : 'RESOLVES_ELSEWHERE',
+    destinationFaqId: decision.destinationFaqId || null,
+    matchedFaqId: match.faqId,
+    retrievalTier: match.tier || 'lexical_jaccard'
+  };
+}
+
+function invalidateGovernanceCache() {
+  _cachedEnriched = null;
+  _cachedFilesSignature = null;
+}
+
+function getEnrichedCandidates() {
+  const currentSig = getFilesSignature();
+  if (_cachedEnriched && _cachedFilesSignature === currentSig) {
+    return _cachedEnriched;
+  }
+
   const candidates = loadJson(CANDIDATES_PATH, []);
+  const faqEntries = loadJson(FAQ_PATH, []);
+  const promotionLog = loadJson(LOG_PATH, []);
+
+  const enriched = candidates.map(c => {
+    const meta = getCandidateGovernanceMetadata(c, faqEntries);
+    const latestDecision = getLatestDecision(c.id, promotionLog);
+    const candidateStatus = latestDecision ? latestDecision.decision : 'PENDING';
+    return {
+      id: c.id,
+      originalQuery: c.originalQuery,
+      answer: c.answer,
+      category: c.category || 'general',
+      confidenceScore: c.confidenceScore || 0.85,
+      modelUsed: c.modelUsed || 'gemini-3.6-flash',
+      verified: Boolean(c.verified),
+      source: c.source || 'gemini-generated-candidate',
+      usageCount: c.usageCount || 1,
+      createdAt: c.createdAt,
+      lastUsedAt: c.lastUsedAt,
+      classification: meta.classification,
+      status: candidateStatus,
+      routeIntegrity: getPromotionRouteIntegrity(c, faqEntries, latestDecision),
+      destinationFaqId: latestDecision?.decision === 'PROMOTED'
+        ? latestDecision.destinationFaqId || null
+        : meta.destinationFaqId,
+      recommendation: meta.recommendation,
+      queryNature: meta.queryNature,
+      reason: meta.reason,
+      matchedFaqId: meta.matchedFaq ? meta.matchedFaq.id : null
+    };
+  });
+
+  _cachedEnriched = enriched;
+  _cachedFilesSignature = currentSig;
+  return _cachedEnriched;
+}
+
+function getGovernanceStats() {
+  const enriched = getEnrichedCandidates();
   const faqEntries = loadJson(FAQ_PATH, []);
   const promotionLog = loadJson(LOG_PATH, []);
 
@@ -460,29 +558,26 @@ function getGovernanceStats() {
     KEEP_FOR_REVIEW: 0
   };
 
-  const decisionMap = new Map();
-  promotionLog.forEach(entry => {
-    if (entry.candidateId) {
-      decisionMap.set(entry.candidateId, entry.decision);
-    }
-  });
-
   let eligibleCount = 0;
 
-  candidates.forEach(c => {
-    const cls = classifyCandidate(c, faqEntries);
-    classificationCounts[cls] = (classificationCounts[cls] || 0) + 1;
+  enriched.forEach(c => {
+    const cls = c.classification;
+    if (classificationCounts[cls] !== undefined) {
+      classificationCounts[cls]++;
+    }
 
-    const status = decisionMap.get(c.id) || 'PENDING';
-    statusCounts[status] = (statusCounts[status] || 0) + 1;
+    const st = c.status || 'PENDING';
+    if (statusCounts[st] !== undefined) {
+      statusCounts[st]++;
+    }
 
-    if ((cls === 'CANONICAL_DUPLICATE' || cls === 'CANONICAL_SUPPORTED_SYNTHESIS') && status === 'PENDING') {
+    if ((cls === 'CANONICAL_DUPLICATE' || cls === 'CANONICAL_SUPPORTED_SYNTHESIS') && st === 'PENDING') {
       eligibleCount++;
     }
   });
 
   return {
-    totalCandidates: candidates.length,
+    totalCandidates: enriched.length,
     totalVerifiedFaqs: faqEntries.length,
     totalQuestionVariants: questionVariantsCount,
     totalLoggedDecisions: promotionLog.length,
@@ -516,8 +611,16 @@ function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
     }
   }
 
+  const isKeplerProjectQuery = (
+    /\bkepler\b/i.test(qLower) &&
+    /\b(meal|meals|nutrition|co-?funding|design thinking|digital portfolio)\b/i.test(qLower)
+  );
+  if (!bestFaq && isKeplerProjectQuery) {
+    bestFaq = faqEntries.find(f => f.id === 'kepler_digital_portfolio') || null;
+  }
+
   // 2. Token overlap & Jaccard similarity scoring
-  if (!bestFaq) {
+  if (!bestFaq && !isKeplerProjectQuery) {
     for (const faq of faqEntries) {
       for (const fq of (faq.questions || [])) {
         const fqTokens = tokenizeQuery(fq);
@@ -548,7 +651,7 @@ function getCandidateGovernanceMetadata(candidate, faqEntries = []) {
   }
 
   // 3. Fallback entity mapping if token overlap is moderate
-  if (!bestFaq || bestScore < 0.25) {
+  if (!isKeplerProjectQuery && (!bestFaq || bestScore < 0.25)) {
     if (/\b(data engineering|etl|sql|database|databases|python|rdbms|data modeling|data analysis)\b/i.test(qLower)) {
       bestFaq = faqEntries.find(f => f.id === 'data-engineering-sql');
     } else if (/\b(education|degree|educational|academic|university|college|school|snhu|kepler|bachelor|graduated|studied)\b/i.test(qLower)) {
@@ -658,41 +761,7 @@ function getCandidatesList(options = {}) {
     search = ''
   } = options;
 
-  const candidates = loadJson(CANDIDATES_PATH, []);
-  const faqEntries = loadJson(FAQ_PATH, []);
-  const promotionLog = loadJson(LOG_PATH, []);
-
-  const decisionMap = new Map();
-  promotionLog.forEach(entry => {
-    if (entry.candidateId) {
-      decisionMap.set(entry.candidateId, entry.decision);
-    }
-  });
-
-  let enriched = candidates.map(c => {
-    const meta = getCandidateGovernanceMetadata(c, faqEntries);
-    const candidateStatus = decisionMap.get(c.id) || 'PENDING';
-    return {
-      id: c.id,
-      originalQuery: c.originalQuery,
-      answer: c.answer,
-      category: c.category || 'general',
-      confidenceScore: c.confidenceScore || 0.85,
-      modelUsed: c.modelUsed || 'gemini-3.6-flash',
-      verified: Boolean(c.verified),
-      source: c.source || 'gemini-generated-candidate',
-      usageCount: c.usageCount || 1,
-      createdAt: c.createdAt,
-      lastUsedAt: c.lastUsedAt,
-      classification: meta.classification,
-      status: candidateStatus,
-      destinationFaqId: meta.destinationFaqId,
-      recommendation: meta.recommendation,
-      queryNature: meta.queryNature,
-      reason: meta.reason,
-      matchedFaqId: meta.matchedFaq ? meta.matchedFaq.id : null
-    };
-  });
+  let enriched = [...getEnrichedCandidates()];
 
   if (classification && classification !== 'ALL') {
     if (classification === 'ELIGIBLE') {
@@ -776,18 +845,21 @@ function getCandidateById(candidateId) {
 
   const meta = getCandidateGovernanceMetadata(candidate, faqEntries);
   const history = promotionLog.filter(l => l.candidateId === candidateId);
-  const latestDecision = history.length > 0 ? history[history.length - 1].decision : 'PENDING';
+  const latestDecision = getLatestDecision(candidateId, history);
 
   return {
     ...candidate,
     classification: meta.classification,
-    status: latestDecision,
+    status: latestDecision ? latestDecision.decision : 'PENDING',
+    routeIntegrity: getPromotionRouteIntegrity(candidate, faqEntries, latestDecision),
     matchedFaq: meta.matchedFaq,
     groundingEvidence: meta.groundingEvidence,
     queryNature: meta.queryNature,
     recommendation: meta.recommendation,
     reason: meta.reason,
-    destinationFaqId: meta.destinationFaqId,
+    destinationFaqId: latestDecision?.decision === 'PROMOTED'
+      ? latestDecision.destinationFaqId || null
+      : meta.destinationFaqId,
     auditHistory: history
   };
 }
@@ -800,7 +872,7 @@ function getPromotionLog(options = {}) {
     log = log.filter(entry => entry.decision === decision);
   }
 
-  const reversed = [...log].reverse();
+  const reversed = log.toReversed();
   const total = reversed.length;
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.max(1, Math.min(200, parseInt(limit, 10) || 50));
@@ -849,6 +921,7 @@ function promoteCandidateAction(candidateId, destinationFaqId) {
   }
 
   const success = saveFaqAtomic(faqEntries, false);
+  invalidateGovernanceCache();
   if (!success) {
     throw new Error('Atomic write to faq-cache.json failed.');
   }
@@ -863,6 +936,7 @@ function promoteCandidateAction(candidateId, destinationFaqId) {
     originalProvenance: candidate.source || 'gemini-generated-candidate'
   };
 
+  invalidateGovernanceCache();
   logDecision(logEntry, false);
 
   return {
@@ -896,6 +970,7 @@ function rejectCandidateAction(candidateId) {
     originalProvenance: candidate.source || 'gemini-generated-candidate'
   };
 
+  invalidateGovernanceCache();
   logDecision(logEntry, false);
 
   return {
@@ -928,6 +1003,7 @@ function keepCandidateAction(candidateId) {
     originalProvenance: candidate.source || 'gemini-generated-candidate'
   };
 
+  invalidateGovernanceCache();
   logDecision(logEntry, false);
 
   return {
@@ -1087,6 +1163,64 @@ function deleteFaqVariantAction(id, variantText) {
   };
 }
 
+function moveFaqVariantAction(sourceFaqId, targetFaqId, variantText) {
+  if (!sourceFaqId || !targetFaqId || !variantText) {
+    throw new Error('sourceFaqId, targetFaqId, and variantText are required.');
+  }
+
+  const cleanSourceId = String(sourceFaqId).trim();
+  const cleanTargetId = String(targetFaqId).trim();
+  const cleanVariant = String(variantText).trim();
+
+  if (cleanSourceId === cleanTargetId) {
+    return {
+      success: true,
+      action: 'NO_OP',
+      message: 'Source and target FAQ are identical.'
+    };
+  }
+
+  const faqEntries = loadJson(FAQ_PATH, []);
+  const source = faqEntries.find(f => f.id === cleanSourceId);
+  const target = faqEntries.find(f => f.id === cleanTargetId);
+
+  if (!source) {
+    throw new Error(`Source FAQ "${cleanSourceId}" not found.`);
+  }
+  if (!target) {
+    throw new Error(`Target FAQ "${cleanTargetId}" not found.`);
+  }
+
+  const variantLower = cleanVariant.toLowerCase();
+  const initialCount = (source.questions || []).length;
+  source.questions = (source.questions || []).filter(q => q.trim().toLowerCase() !== variantLower);
+
+  if (source.questions.length === initialCount) {
+    throw new Error(`Variant "${cleanVariant}" was not found in source FAQ "${cleanSourceId}".`);
+  }
+
+  if (!target.questions) target.questions = [];
+  const existsInTarget = target.questions.some(q => q.trim().toLowerCase() === variantLower);
+  if (!existsInTarget) {
+    target.questions.push(cleanVariant);
+  }
+
+  const saved = saveFaqAtomic(faqEntries);
+  if (!saved) {
+    throw new Error('Failed to persist moved variant to disk.');
+  }
+
+  return {
+    success: true,
+    action: 'VARIANT_MOVED',
+    sourceFaqId: cleanSourceId,
+    targetFaqId: cleanTargetId,
+    variantText: cleanVariant,
+    sourceVariantsCount: source.questions.length,
+    targetVariantsCount: target.questions.length
+  };
+}
+
 if (require.main === module) {
   runCli();
 }
@@ -1098,6 +1232,7 @@ module.exports = {
   logDecision,
   getGovernanceStats,
   getFaqs,
+  invalidateGovernanceCache,
   getCandidatesList,
   getCandidateById,
   getPromotionLog,
@@ -1108,6 +1243,8 @@ module.exports = {
   updateFaqAction,
   deleteFaqAction,
   deleteFaqVariantAction,
-  getCandidateGovernanceMetadata
+  moveFaqVariantAction,
+  getCandidateGovernanceMetadata,
+  getEnrichedCandidates,
+  getPromotionRouteIntegrity
 };
-

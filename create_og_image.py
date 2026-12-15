@@ -89,10 +89,10 @@ txt_draw.text((100, 117), "DATA PORTFOLIO 2026", fill='#D4A017', font=font_badge
 txt_draw.text((80, 175), "Moses Omondi", fill='#FFFFFF', font=font_name)
 
 # Title
-txt_draw.text((80, 250), "Business Intelligence &\nData Engineering", fill='#F8F8F8', font=font_title)
+txt_draw.text((80, 250), "BI Developer |\nAnalytics Engineering", fill='#F8F8F8', font=font_title)
 
 # Description / Location
-txt_draw.text((80, 355), "• Business Analytics & Insights\n• Automated ETL / Data Pipelines\n• Nairobi, Kenya", fill='#D0D8E8', font=font_sub)
+txt_draw.text((80, 355), "• Power BI & Data Modeling\n• SQL / Data Pipelines\n• Nairobi, Kenya", fill='#D0D8E8', font=font_sub)
 
 # Domain URL Box
 url_box = [80, 475, 590, 530]

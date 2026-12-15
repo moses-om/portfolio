@@ -12,6 +12,8 @@ An automated benchmark of the live **MIRA Assistant backend** (`POST http://loca
 
 ---
 
+> **Historical benchmark notice (2026-10-23):** The Layer 3 policy now serves only candidates explicitly marked `verified: true` and not marked as promoted. The benchmark below predates that policy and counted unverified candidate hits. The reported 95.92% Gemini avoidance rate, candidate-cache latency, and pass rate are historical results, not measurements of the current routing behavior. Re-run the benchmark against a reviewed candidate set before using these figures to describe current performance.
+
 ## 2. Test Environment
 - **Endpoint Tested**: `http://localhost:3001/api/chat`
 - **Production Files Modified**: **FALSE** (Verified 0 production code changes)

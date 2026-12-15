@@ -13,7 +13,7 @@ const portfolioData = {
   identity: {
     name: "Moses Otieno Omondi",
     assistantName: "Moses AI Assistant",
-    headline: "Business Intelligence & Data Engineering Professional",
+    headline: "BI Developer | Analytics Engineering",
     location: "Nairobi, Kenya",
     availability: "Available for Remote Engagements & Global Consulting Roles",
     tagline: "Building analytics systems that help organizations stop guessing and start deciding with confidence.",
@@ -29,15 +29,18 @@ const portfolioData = {
 
   education: [
     {
-      degree: "Bachelor of Arts in Management (Logistics & Operations)",
+      degree: "Bachelor of Arts Management",
+      concentration: "Logistics & Operations",
       institution: "Southern New Hampshire University (SNHU)",
       accreditation: "US-accredited degree",
+      curriculumModel: "Competency-Based Education (CBE) - Project mastery evaluations (no GPA metric)",
       location: "Manchester, NH, USA (completed via Kepler, Kigali, Rwanda)",
       period: "2020 — 2023",
       highlights: [
-        "Covered organizational leadership, stakeholder & market analysis, strategic management, HRM, logistics & project management",
-        "Parallel coursework in data analytics and Business Intelligence tools",
-        "Member of SNHU Student Leadership (Student Engagement Council)"
+        "Curriculum Model: Competency-Based Education (CBE) evaluated through project-based mastery rather than cumulative GPA or letter grades",
+        "Core Coursework: Operations Optimization, Supply Chain Logistics, Strategic Management, Stakeholder Analysis, HRM, and Project Management",
+        "Member of SNHU Student Leadership (Student Engagement Council)",
+        "Coursework informed systems-thinking approach and operations optimization to assess business needs and architect executive BI dashboards, relational models, and scalable pipelines"
       ]
     }
   ],
@@ -50,9 +53,9 @@ const portfolioData = {
       description: "End-to-end BI development including data modeling, advanced DAX measures (RANKX, Time Intelligence, dynamic KPI scoring), Power BI Service deployment, RLS, and executive dashboards."
     },
     dataEngineering: {
-      title: "Data Engineering & Analytics",
+      title: "Analytics Engineering & Data Pipelines",
       status: "Core Competency / Active Specialization",
-      tools: ["SQL", "MySQL", "RDBMS", "Python (Pandas, BeautifulSoup, scikit-learn)", "ETL Pipelines", "Data Cleaning & Validation"],
+      tools: ["SQL", "MySQL", "RDBMS", "Python (Pandas)", "ETL Pipelines", "Data Cleaning & Validation"],
       inProgressTools: ["Apache Airflow"],
       plannedTools: ["Microsoft Fabric", "OneLake"],
       description: "Designing SQL schemas, ETL pipelines, data cleaning workflows, and statistical analysis for structured and semi-structured datasets."
@@ -116,14 +119,15 @@ const portfolioData = {
 
   workExperience: [
     {
-      role: "Power BI Developer & Business Intelligence Consultant",
+      role: "Business Intelligence Consultant | Power BI Developer",
       organization: "Ashesi University · The Education Collaborative",
       location: "Berekuso, Ghana (Remote)",
       period: "Jul 2025 — Present",
       type: "Consulting Engagement",
       highlights: [
         "Delivered live Institutional Ranking System on Power BI Service integrating KoboToolbox REST API",
-        "Engineered multi-featured KoboToolbox survey form with skip logic, calculated fields, dynamic scoring system, and validation constraints",
+        "Built the KoboToolbox survey instrument with calculated weighted scoring (admin-only), dynamic skip logic, and input validation",
+        "Engineered an automated ETL pipeline in Power Query, ingesting REST API data into an optimized flat-schema model",
         "Built advanced DAX measures (RANKX, time intelligence, dynamic KPI scoring)",
         "Collaborated directly with university director, research lead, and senior academic stakeholders"
       ]
@@ -135,10 +139,11 @@ const portfolioData = {
       period: "Dec 2024 — May 2025",
       type: "Professional Role",
       highlights: [
-        "Built Excel RDBMS dashboard consolidating strategic goals progress and performance data, reducing reporting time by ~80%",
-        "Performed SPSS outcome analysis leveraging SQL and Python for data cleaning, validation, and loading",
-        "Collaborated with regional director and academic staff to compile and publish research work",
-        "Managed secretariat operations and leadership travel logistics across network"
+        "Organized, validated, and ingested multi-country datasets into an Excel-based RDBMS establishing a single source of truth",
+        "Built interactive Excel dashboard connected to the relational model, providing real-time visibility into funding and milestones",
+        "Automated weekly data consolidation pipelines, reducing reporting turnaround time by ~80%",
+        "Managed secretariat operations, compiling reports, recording meeting minutes, and coordinating travel logistics for institutional visits",
+        "Collaborated with regional director and faculty to assess student learning outcomes, co-authoring research (published on ResearchGate)"
       ]
     },
     {
@@ -160,9 +165,10 @@ const portfolioData = {
       period: "Jan 2023 — Mar 2023",
       type: "Internship / Consulting Project",
       highlights: [
-        "Supported a remote consulting team analyzing a US healthcare-focused research initiative to improve patient access and service delivery",
-        "Examined reimbursement structures and stakeholder dynamics for specialized treatment coverage",
-        "Translated financial and policy data into analytical input for strategic decision-making"
+        "Evaluated specialized rehabilitation reimbursement policies across key regional and national payer systems",
+        "Analyzed Medicare Advantage (MA) prior-authorization denial patterns and the $14.8K vs. $8.9K IRF-to-SNF cost disparity impacting inpatient admissions",
+        "Translated complex healthcare pricing and insurance policy data into clear analytical models for executive decision-makers",
+        "Formulated actionable access-expansion proposals adopted into the final consulting advisory report (published on SSRN)"
       ]
     }
   ],
@@ -170,12 +176,12 @@ const portfolioData = {
   projects: [
     {
       id: "ashesi",
-      name: "Ashesi University Ranking Dashboard",
+      name: "Ashesi University Benchmarking System",
       category: "Business Intelligence & Consulting",
       filterTag: "bi",
-      stack: ["Power BI", "KoboToolbox REST API", "Advanced DAX", "Power Query", "Power BI Service", "RANKX"],
-      problem: "Ashesi University and The Education Collaborative needed a standardized, real-time system to benchmark institutional performance across their network without manual spreadsheet exports.",
-      solution: "Designed KoboToolbox data collection forms with validation logic and connected them directly to Power BI via REST API for automated live refresh. Implemented RANKX scoring and deployed to Power BI Service.",
+      stack: ["Power BI", "Automated ETL Pipeline", "KoboToolbox REST API", "Flat-Schema Modeling", "Advanced DAX", "Power Query", "Power BI Service", "RANKX"],
+      problem: "Ashesi University (The Education Collaborative) needed a standardized framework to benchmark member institutions across Africa. By default in the network, institutions emailed static, disconnected spreadsheets back and forth to be compiled for reporting. Reconciling those submissions took weeks of manual work, calculations were susceptible to human error, and leadership lacked a unified, reliable way to compare institutional performance across their major pillars: Resources, Career Services, and Learning Outcomes.",
+      solution: "I built the KoboToolbox survey instrument with calculated weighted scoring (admin-only), dynamic skip logic, and input validation, then connected it directly to Power BI through its REST API for scheduled refreshes with zero manual exports. I cleaned and modeled the data into an optimized flat schema in Power Query, built custom DAX measures for normalized pillar scoring and institutional rankings (RANKX), and deployed the live system to Power BI Service with Row-Level Security (RLS).",
       impact: ["100% API automation with zero manual exports", "Live comparative visibility for university directors and academic leadership"]
     },
     {
@@ -184,35 +190,58 @@ const portfolioData = {
       category: "Data Analytics & Institutional Research",
       filterTag: "bi",
       stack: ["MySQL", "Advanced Excel", "RDBMS", "SPSS"],
-      problem: "The East Africa Hub managed multi-country network goals across disconnected spreadsheets, requiring hours of manual weekly reporting.",
-      solution: "Built an Advanced Excel RDBMS dashboard consolidating strategic data sources into an automated reporting model combined with SPSS outcome analysis.",
-      impact: ["Reporting preparation time reduced by ~80%", "Contributed data analysis to published research"]
+      problem: "The Education Collaborative's East Africa Hub was tracking regional initiatives, project funding, and partner institutions across multiple countries using disconnected spreadsheets. Every week, our 3-person secretariat spent hours manually copying and reconciling numbers from different files. This caused delays and meant regional leadership didn't have a reliable, single source of truth on how projects and partner institutions were actually performing.",
+      solution: "Organized and migrated multi-country partner and project records into a central MySQL relational database, built an interactive Excel dashboard with dynamic lookups for executive review, automated weekly data consolidation, and conducted SPSS statistical analysis on student competency metrics for published research.",
+      impact: ["Cut weekly reporting turnaround time by ~80%", "Consolidated multi-country records into a structured MySQL database and interactive Excel dashboard", "Directly supported published research on student learning competencies via SPSS"]
+    },
+    {
+      id: "mira",
+      name: "MIRA Intelligence (DPOE) — Multilayered Grounded AI Engine",
+      category: "AI Systems Architecture · Conversational Engineering",
+      filterTag: "dev",
+      status: "Production Grounded Engine & Peer-Review Preprint",
+      url: "http://localhost:3001/admin/",
+      github: "https://github.com/moses-om/portfolio-dev",
+      stack: ["First-Principles Architecture", "Node.js / Express", "Multilayer Retrieval Pipeline", "In-Memory Tiered Caching", "Dynamic DOM Grounding", "HITL Governance Console", "Gemini 3.x Fallback Cascade", "Zero-Latency Authority Bouncer", "Zero-Cost Production AI"],
+      problem: "Deploying conversational AI in production usually forces a frustrating compromise: commercial cloud LLMs rack up monthly API bills, introduce noticeable latency for basic queries, and still risk hallucinating when asked about personal background or specific project details. Instead of stringing together standard off-the-shelf RAG tools, I designed MIRA from first principles to solve this directly: an assistant that answers questions about my work with strict factual accuracy, sub-10ms response times, and zero recurring cloud costs ($0.00).",
+      solution: "Structured MIRA around 4 core architectural tiers executed through an 8-stage routing pipeline that prioritizes deterministic local sources before ever making an external API call: combining tiered in-memory caching (269 variants resolved locally in 4.5ms–9.8ms), live DOM ground-truth extraction from active runtime webpage context, zero-latency server-side security guardrails, a custom Human-in-the-Loop review console, and a resilient 4-tier Gemini fallback cascade (3.7-flash → 3.5-flash-lite → 3.5-flash → 3.8-flash).",
+      impact: [
+        "Resolved 95.92% of benchmark queries locally from memory, keeping monthly production LLM expenses at exactly $0.00.",
+        "Slashed median turnaround from 4,551ms (cloud LLM) to 9ms via local deterministic cache hits (305× speedup).",
+        "Intercepted 150 out of 152 prompt injection vectors via server-side deterministic guardrails before reaching cloud APIs.",
+        "Screened and cataloged 521 staged candidate queries with 379 administrative review decisions logged in production."
+      ]
     },
     {
       id: "kepler",
-      name: "Learn Research Publication through Design Thinking Digital Portfolio",
+      name: "Research Analytics — Design Thinking Digital Portfolio",
       category: "Development & Design Thinking",
       filterTag: "dev",
-      stack: ["Design Thinking", "Academic Research", "Portfolio Narrative"],
-      problem: "Kepler College students faced meal challenges affecting focus and attendance due to distance and financial constraints.",
-      solution: "Proposed a sustainable school canteen service model with a 40% student / 60% school co-funding model presented in a design-thinking digital portfolio.",
-      impact: ["Demonstrated human-centered social impact design for institutional challenges"]
+      stack: ["Design Thinking", "Academic Research", "User-Centred Design", "Social Impact"],
+      problem: "During full academic days at Kepler College, many students faced severe lunchtime constraints: with no on-campus dining service, students either faced long walks home under intense heat or went without meals entirely due to financial hardship. This hunger directly hurt afternoon lecture attendance, alertness, and academic performance across the student body.",
+      solution: "Conducted structured qualitative interviews and focus groups with over 30 students to map meal routines, spending constraints, and nutritional challenges. Formulated an institutional 40/60 co-funding model (40% student contribution, 60% institutional subsidy), and synthesized findings into an interactive public digital portfolio to advocate for campus meal infrastructure.",
+      impact: [
+        "Formulated a viable 40/60 student-institution co-funding model to make daily nutritious meals affordable on campus.",
+        "Synthesized qualitative student empathy interviews into a structured institutional proposal for university leadership.",
+        "Served as the foundational fieldwork for subsequent published higher education research on student competency and welfare."
+      ]
     },
     {
       id: "chatporter",
-      name: "ChatPorter — In-Memory ChatGPT Conversation Extractor & Privacy Pipeline",
-      category: "Development · Privacy Data Pipeline & Tooling",
+      name: "ChatPorter — Conversation Extraction & Research Support Tool",
+      category: "Development · Data Extraction & Research Tooling",
       filterTag: "dev",
       status: "Live Web App on Render",
       url: "https://chatporter.onrender.com",
       github: "https://github.com/moses-om/chatporter",
-      stack: ["JavaScript (ES6+)", "Node.js", "TurboStream Deserialization", "In-Memory Stream Parsing", "Client-Side Privacy Pipeline"],
-      problem: "Saving long ChatGPT conversations often fails via shared links due to client-side streaming hydration, while online export tools require uploading private text to unknown servers, risking data leaks of proprietary code and research notes.",
-      solution: "Engineered an in-memory streaming decoding engine that extracts and structures ChatGPT conversations directly in volatile RAM, converting shared links into polished Markdown, JSON, and text documents in under 1 second with 100% data privacy.",
+      stack: ["JavaScript (ES6+)", "Node.js", "TurboStream Deserialization", "In-Memory Stream Parsing", "Client-Side Blob Exports"],
+      problem: "While developing the MIRA research project, I needed a more reliable way to organize ChatGPT conversation logs and preserve architecture iterations. ChatPorter was created to extract conversations from shared links and make them easier to archive and review.",
+      solution: "Built a Node.js endpoint that fetches and parses a supplied shared conversation link in server memory, then returns the conversation for browser-side exports. The application has no database or disk-persistence layer; hosting-provider log retention has not been verified.",
       impact: [
-        "1-Click export to Markdown (.md), Plain Text (.txt), and JSON (.json) with complete code syntax preservation",
-        "Zero-footprint in-memory architecture with zero database persistence and zero third-party telemetry",
-        "Sub-second in-memory stream decoding with zero heavy browser overhead"
+        "Supports the MIRA research workflow by helping organize conversation logs and architecture iterations.",
+        "Extracts conversation content from shared links for Markdown, JSON, and plain-text exports.",
+        "Preserves structured conversation content for review and technical documentation.",
+        "Keeps export-file generation in the browser after the hosted extraction endpoint returns the parsed conversation."
       ]
     },
     {
@@ -221,8 +250,15 @@ const portfolioData = {
       category: "Job Simulation",
       filterTag: "sim",
       status: "Completed (Verified Certificate)",
-      stack: ["Power BI", "DAX", "Executive Storytelling"],
-      description: "Modeled client HR data, constructed Power BI dashboards, and drafted executive summaries for C-suite action."
+      stack: ["Power BI", "DAX", "Data Modelling", "Executive Storytelling"],
+      problem: "In this simulation with PwC Switzerland, a corporate telecom client had extensive HR and customer records spread across disparate spreadsheets, but lacked a coherent way to interpret them. Executive leadership needed clear visibility into workforce turnover, gender diversity across management tiers, and customer churn drivers without getting bogged down in raw tabular rows.",
+      solution: "Cleaned and structured raw HR and telecom telemetry records into a star schema in Power Query, formulated dynamic DAX measures calculating gender diversity, promotion velocity, and customer churn risk, and designed an intuitive Power BI dashboard with executive drill-throughs.",
+      impact: [
+        "Modeled dynamic DAX measures calculating gender distribution across management tiers, promotion velocity, and customer churn risk.",
+        "Synthesized complex workforce and telecom retention data into an executive-facing briefing outlining concrete operational levers.",
+        "Earned verified completion certification from PwC Switzerland via Forage."
+      ],
+      description: "Engineered an executive Power BI suite for a PwC telecom client simulation, creating custom DAX measures and dimensional star-schema models to translate raw HR turnover and customer churn data into actionable executive insights."
     },
     {
       id: "deloitte",
@@ -231,7 +267,14 @@ const portfolioData = {
       filterTag: "sim",
       status: "Completed (Verified Certificate)",
       stack: ["Tableau", "Excel", "Data Cleaning", "Forensic Analytics"],
-      description: "Built Tableau risk visualizations and spreadsheet equality models on client HR datasets."
+      problem: "In this simulation with Deloitte Australia, a corporate manufacturing client required urgent analysis across factory equipment telemetry and employee compensation records. Leadership needed to isolate dangerous equipment anomalies to prevent operational downtime and evaluate gender pay equity across job grades ahead of an upcoming governance review.",
+      solution: "Cleaned and standardized machine sensor logs and payroll records in Excel, constructed interactive Tableau scatter plots to flag telemetry outliers and potential machinery failures, and formulated regression models to evaluate salary parity across job grades.",
+      impact: [
+        "Isolated high-risk machine telemetry anomalies using interactive Tableau scatter plots to flag potential equipment failures.",
+        "Modeled payroll parity across department levels and job bands to establish concrete pay equity benchmarks.",
+        "Earned verified completion certification from Deloitte Australia via Forage."
+      ],
+      description: "Cleaned factory sensor logs and compensation records in Excel, building interactive Tableau dashboards and regression models to uncover machinery safety outliers and evaluate gender pay parity for Deloitte Australia."
     },
     {
       id: "accenture",
@@ -239,8 +282,15 @@ const portfolioData = {
       category: "Job Simulation",
       filterTag: "sim",
       status: "Completed (Verified Certificate)",
-      stack: ["Excel", "PowerPoint", "Data Cleaning"],
-      description: "Cleaned and merged 7 raw datasets to analyze social media content engagement for executive deck presentation."
+      stack: ["Excel", "PowerPoint", "Data Cleaning", "Insight Communication"],
+      problem: "In this simulation with Accenture North America, a fast-growing social media client was publishing content across dozens of categories but lacked clarity on which topics actually drove audience retention and engagement. Their operational data was fragmented across 7 unlinked CSV tables filled with missing values, duplicate entries, and inconsistent category names.",
+      solution: "Cleaned and merged 7 raw CSV tables into a unified relational model in Excel, formulated composite engagement metrics (reactions, comments, shares) to rank content verticals, and synthesized strategic editorial recommendations into an executive slide deck.",
+      impact: [
+        "Merged and normalized 7 messy CSV datasets into a structured, analysis-ready relational model.",
+        "Identified the top 5 content categories driving the vast majority of total user engagement to guide editorial strategy.",
+        "Earned verified completion certification from Accenture North America via Forage."
+      ],
+      description: "Cleaned and merged 7 fragmented CSV datasets in Excel to model audience reactions, comments, and shares for an Accenture social media client, synthesizing top-performing content categories into an executive strategy deck."
     },
     {
       id: "ba",
@@ -248,8 +298,15 @@ const portfolioData = {
       category: "Job Simulation",
       filterTag: "sim",
       status: "In Progress",
-      stack: ["Python", "BeautifulSoup", "NLP", "scikit-learn"],
-      description: "Web scraping customer reviews for NLP sentiment analysis and building booking predictive models."
+      stack: ["Python", "BeautifulSoup", "NLP", "scikit-learn", "Pandas"],
+      problem: "In this simulation with British Airways, the airline faced two critical customer intelligence challenges: extracting clear themes from thousands of unstructured customer reviews, and predicting which website visitors would actually complete a flight purchase based on booking behavior and route characteristics.",
+      solution: "Built a Python web scraping pipeline using BeautifulSoup to collect passenger reviews from Skytrax, applied NLP sentiment analysis to quantify customer satisfaction drivers, and trained a scikit-learn classifier with cross-validation on booking telemetry to predict purchase conversions.",
+      impact: [
+        "Automated end-to-end web scraping and text preprocessing for thousands of customer feedback reviews.",
+        "Uncovered core drivers of positive and negative passenger sentiment across key flight service categories.",
+        "Engineered predictive machine learning features identifying customer purchase propensity based on route length, lead time, and booking origin."
+      ],
+      description: "Built a Python data science pipeline for British Airways, scraping and analyzing passenger reviews using NLP sentiment scoring and training a scikit-learn classifier to predict customer flight booking conversions."
     },
     {
       id: "tata",
@@ -257,15 +314,22 @@ const portfolioData = {
       category: "Job Simulation",
       filterTag: "sim",
       status: "In Progress",
-      stack: ["Power BI", "SQL", "Requirements Framing"],
-      description: "Framing executive questions for retail transaction datasets and constructing Power BI storyboards."
+      stack: ["Power BI", "SQL", "Requirements Framing", "Retail Analytics"],
+      problem: "In this simulation with Tata iQ, a global retail enterprise needed executive clarity on multinational sales performance, product profitability, and seasonal demand fluctuations. The primary challenge was cutting through overwhelming transactional tables to deliver insights tailored specifically to the strategic questions of senior leaders (CEO and CMO).",
+      solution: "Framed core business questions for executive personas, cleaned and aggregated transactional invoice datasets using SQL, and built interactive Power BI storyboards highlighting unit economics, regional performance, and top-customer revenue contributions.",
+      impact: [
+        "Structured executive data requirements around operational retail decisions for C-suite stakeholders.",
+        "Delivered interactive Power BI visual storyboards analyzing sales velocity, unit economics, and regional performance.",
+        "Identified seasonal sales peaks and key geographic revenue drivers to inform inventory and marketing planning."
+      ],
+      description: "Framed strategic business questions for Tata iQ's retail leadership, querying transactional data in SQL and designing interactive Power BI storyboards to reveal international sales concentration and product profitability."
     }
   ],
 
   research: [
     {
       id: "dpoe-paper",
-      title: "Evaluating a Multi-Layer Retrieval and Human-Validated Architecture for Cost-Efficient, Grounded Conversational AI",
+      title: "Evaluating a First-Principles, Multi-Layer Retrieval and Human-Validated Architecture for Cost-Efficient, Grounded Conversational AI",
       year: "2026",
       type: "Upcoming Paper · AI Systems & Architecture",
       status: "Under Compilation",
@@ -300,7 +364,7 @@ const portfolioData = {
     },
     {
       id: "competency-education",
-      title: "Secondary Schools Should Adopt Competency-Based Education",
+      title: "Secondary Schools Should Adopt Competency-Based Education (CBE)",
       year: "2020",
       type: "Article · Education Policy",
       status: "Published",
@@ -318,7 +382,7 @@ const portfolioData = {
   ],
 
   portfolioNavigation: [
-    { section: "#about", title: "About Me", description: "Moses's background, management degree, avatar, and career summary." },
+    { section: "#about", title: "About Me", description: "Moses's background, business management degree, avatar, and career summary." },
     { section: "#skills", title: "Core Competencies", description: "The Toolstack covering BI, Data Engineering, Statistics, AI, and Microsoft Ecosystem." },
     { section: "#projects", title: "Featured Work", description: "Selected projects including Power BI, KoboToolbox API, Excel RDBMS, and job simulations." },
     { section: "#experience", title: "Experience & Education", description: "Career timeline from Ashesi University to Kepler College and SNHU degree." },
