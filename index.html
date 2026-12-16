@@ -363,11 +363,11 @@
 
     .hero-name {
       font-family: var(--font-display);
-      font-size: clamp(3.8rem, 6.5vw, 5.8rem);
+      font-size: clamp(3.9rem, 6.7vw, 6rem);
       font-weight: 700;
       letter-spacing: -0.015em;
       line-height: 0.98;
-      margin-bottom: 2.4rem;
+      margin-bottom: 2.55rem;
       color: var(--text-primary);
       opacity: 0;
       transform: translateY(24px);
@@ -399,10 +399,6 @@
       font-weight: 500;
     }
 
-    .hero-title-2 {
-      animation-delay: 1.5s !important;
-    }
-
     .hero-location {
       display: flex;
       align-items: center;
@@ -410,7 +406,7 @@
       font-family: 'DM Mono', monospace;
       font-size: 0.78rem;
       color: var(--text-muted);
-      margin-bottom: clamp(2rem, 3.5vw, 2.75rem);
+      margin-bottom: clamp(2.3rem, 3.8vw, 3rem);
       opacity: 0;
       transform: translateY(16px);
       animation: heroFadeUp 0.7s 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -432,7 +428,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 1.15rem;
+      margin-top: 1.35rem;
       opacity: 0;
       transform: translateY(16px);
       animation: heroFadeUp 0.7s 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -5566,6 +5562,47 @@
       line-height: 1.4;
     }
 
+    .dpoe-simulation-status {
+      min-height: 1.5em;
+      margin: 0.75rem 0 1rem;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .dpoe-architecture-svg {
+      display: block;
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+    }
+
+    .dpoe-architecture-svg .dpoe-node-card {
+      fill: #FFFFFF;
+      stroke: rgba(13, 27, 62, 0.2);
+      stroke-width: 2;
+      transition: fill 180ms ease, stroke 180ms ease;
+    }
+
+    .dpoe-architecture-svg [data-layer].is-active .dpoe-node-card {
+      fill: #FFF8E5;
+      stroke: #9A7A10;
+      stroke-width: 3;
+    }
+
+    .dpoe-architecture-svg .dpoe-arrow {
+      fill: none;
+      stroke: rgba(13, 27, 62, 0.4);
+      stroke-width: 3;
+      marker-end: url(#dpoe-arrowhead);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dpoe-architecture-svg .dpoe-node-card {
+        transition: none;
+      }
+    }
+
     .research-architecture-wrapper {
       max-width: 100%;
       overflow: auto;
@@ -5860,28 +5897,6 @@
       font-weight: 500;
     }
 
-    .contact-availability {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.45rem 0.85rem;
-      margin-bottom: 1.25rem;
-      border-radius: 3px;
-      background: rgba(107, 26, 42, 0.06);
-      border: 1px solid rgba(107, 26, 42, 0.16);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-    }
-
-    .contact-availability-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      flex-shrink: 0;
-    }
-
     .contact-email-wrap {
       display: flex;
       align-items: stretch;
@@ -6174,16 +6189,13 @@
     .reveal {
       opacity: 0;
       transform: translateY(36px) scale(0.98);
-      filter: blur(6px);
       transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .reveal.visible {
       opacity: 1;
       transform: translateY(0) scale(1);
-      filter: blur(0);
     }
 
     .skills-grid .skill-card:nth-child(1) {
@@ -7423,15 +7435,14 @@
       <div class="hero-grid-lines"></div>
 
       <div class="hero-left">
-        <div class="hero-eyebrow">BI Developer · Analytics &amp; Applied AI Engineering</div>
+        <div class="hero-eyebrow">BI Developer | Analytics Engineering</div>
         <h1 class="hero-name">
           Moses<br>
           <span class="line2">Omondi</span>
         </h1>
-        <p class="hero-title"><strong>Power BI · SQL · Data Modeling</strong></p>
-        <p class="hero-title hero-title-2">Data Pipelines · Operations & Research Analytics</p>
-        <p class="hero-pitch">Designing governed Power BI &amp; ETL systems alongside deterministic, zero-cost AI
-          workflows.</p>
+        <p class="hero-title"><strong>Business Intelligence · Analytics Engineering · Applied AI</strong></p>
+        <p class="hero-pitch">Turning fragmented operational data into decision-ready dashboards and practical AI
+          systems.</p>
         <div class="hero-location">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
@@ -7450,7 +7461,7 @@
             &amp; Data Roles ↗</button>
           <button type="button" class="hero-fasttrack-btn"
             onclick="event.stopPropagation(); if(window.openMiraWithQuery) window.openMiraWithQuery('Which projects best demonstrate Moses\'s technical and engineering skills?');">Applied
-            AI / Systems ↗</button>
+            AI Systems ↗</button>
         </div>
       </div>
 
@@ -7574,7 +7585,7 @@
         <div class="about-content reveal reveal-delay-1">
           <p class="about-bio">
             I'm a <strong>data intelligence professional</strong> based in Nairobi, Kenya, with a <strong>US-accredited
-              Business Management degree</strong> from Southern New Hampshire University. I have extensive experience in
+              Bachelor of Arts in Management</strong> from Southern New Hampshire University. I have extensive experience in
             <strong>BI Development</strong> and <strong>Applied Research Analytics</strong>. This path began as a
             passion
             I built over the years for research and literary works, which expanded into contributing to projects and
@@ -7613,7 +7624,7 @@
                 <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                 <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5" />
               </svg>
-              <span>SNHU Business Management Degree (USA)</span>
+              <span>SNHU Bachelor of Arts in Management (USA)</span>
             </div>
             <div class="highlight-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -9115,7 +9126,7 @@
           <!-- Role 1: Ashesi University -->
           <div class="timeline-item reveal">
             <div class="timeline-date">Jul 2025 — Present</div>
-            <div class="timeline-role">Power BI Developer &amp; Business Intelligence Consultant</div>
+            <div class="timeline-role">Business Intelligence Consultant | Power BI Developer</div>
             <div class="timeline-org">Ashesi University · Berekuso, Ghana (Remote)</div>
             <div class="timeline-lead">Architected an automated KoboToolbox-to-Power BI analytics pipeline that reduced
               reporting turnaround by approximately 90%:</div>
@@ -9214,7 +9225,7 @@
           <!-- Degree: SNHU BA -->
           <div class="timeline-item reveal">
             <div class="timeline-date">2021 — 2023</div>
-            <div class="timeline-role">Bachelor of Arts — Business Management Degree (Logistics &amp; Operations)</div>
+            <div class="timeline-role">Bachelor of Arts in Management — Logistics &amp; Operations</div>
             <div class="timeline-org">Southern New Hampshire University · Manchester, NH, USA (via Kepler, Kigali)</div>
             <ul class="timeline-points">
               <li class="no-bullet"><strong>Core Coursework:</strong> Organizational Leadership, Strategic Management,
@@ -9483,10 +9494,6 @@
         collaborations, and data engineering opportunities.</p>
       <div class="contact-inner">
         <div class="contact-info reveal">
-          <div class="contact-availability">
-            <span class="contact-availability-dot" aria-hidden="true"></span>
-            <span>Open to Remote / Global Roles · Nairobi, Kenya (EAT / UTC+3)</span>
-          </div>
           <p class="contact-text">Whether you need a BI dashboard built from scratch, a data engineering pipeline, or a
             strategic analytics partner — I'm available for projects and full-time remote positions. Based in Nairobi,
             working globally.</p>
@@ -10157,7 +10164,7 @@
     const projects = {
       ashesi: {
         type: 'Business Intelligence · Consulting Engagement',
-        role: 'Power BI Developer & Business Intelligence Consultant',
+        role: 'Business Intelligence Consultant | Power BI Developer',
         title: 'Ashesi University Benchmarking System',
         bg: 'linear-gradient(135deg, #581321 0%, #20070D 50%, #060608 100%)',
         label: 'Power BI · Automated ETL Pipeline · KoboToolbox REST API · Live Client Deployment',
@@ -12402,8 +12409,11 @@
                   </span>
                   <strong class="arch-sim-scenario-query">“What are Moses’s core technical strengths?”</strong>
                   <span class="arch-sim-scenario-detail">Tier 4 synthesis, safety review, then cache promotion</span>
+                </button>
               </div>
             </div>
+
+            <p id="dpoeSimulationStatus" class="dpoe-simulation-status" role="status" aria-live="polite">Select a route above to highlight how a query moves through DPOE.</p>
 
             <div class="research-architecture-wrapper" tabindex="0" role="region" aria-label="Scrollable DPOE architecture diagram">
               ${getDPOEArchitectureSVG()}
@@ -12469,6 +12479,9 @@
             </div>
           </div>
         `;
+        if (id === 'dpoe-paper' && window.resetDPOESimulation) {
+        window.resetDPOESimulation();
+        }
       }
 
       // Populate Related Research Publications
@@ -12667,6 +12680,114 @@
       };
       return illustrations[id] || `<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="28" width="152" height="104" rx="18" fill="#ffffff" stroke="#6B1A2A" stroke-width="3"/><path d="M62 106l28-28 24 16 34-40" stroke="#0D1B3E" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="90" cy="78" r="7" fill="#D4A017"/><circle cx="144" cy="54" r="7" fill="#1E5C38"/></svg>`;
     }
+
+    function getDPOEArchitectureSVG() {
+      return `
+        <svg id="dpoeArchitectureSvg" class="dpoe-architecture-svg" viewBox="0 0 1100 250" role="img" aria-labelledby="dpoeSvgTitle dpoeSvgDescription" xmlns="http://www.w3.org/2000/svg">
+          <title id="dpoeSvgTitle">DPOE query routing architecture</title>
+          <desc id="dpoeSvgDescription">A query passes through page context and guardrails, verified FAQ cache, human-validated candidates, and Gemini fallback with human review for novel questions.</desc>
+          <defs>
+            <marker id="dpoe-arrowhead" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+              <path d="M0 0L10 4L0 8Z" fill="#0D1B3E" />
+            </marker>
+          </defs>
+          <path class="dpoe-arrow" d="M270 126H294" />
+          <path class="dpoe-arrow" d="M530 126H554" />
+          <path class="dpoe-arrow" d="M790 126H814" />
+          <g data-layer="1">
+            <rect class="dpoe-node-card" x="30" y="52" width="240" height="148" rx="14" />
+            <text x="50" y="82" fill="#6B1A2A" font-size="13" font-weight="700" font-family="Inter, sans-serif">TIER 1</text>
+            <text x="50" y="116" fill="#1A1010" font-size="17" font-weight="700" font-family="Inter, sans-serif">Page context</text>
+            <text x="50" y="142" fill="#4A3A3A" font-size="14" font-family="Inter, sans-serif">Grounding &amp; guardrails</text>
+            <text x="50" y="174" fill="#7A6A6A" font-size="12" font-family="Inter, sans-serif">Answer from page facts or block</text>
+          </g>
+          <g data-layer="2">
+            <rect class="dpoe-node-card" x="290" y="52" width="240" height="148" rx="14" />
+            <text x="310" y="82" fill="#6B1A2A" font-size="13" font-weight="700" font-family="Inter, sans-serif">TIER 2</text>
+            <text x="310" y="116" fill="#1A1010" font-size="17" font-weight="700" font-family="Inter, sans-serif">Verified FAQ cache</text>
+            <text x="310" y="142" fill="#4A3A3A" font-size="14" font-family="Inter, sans-serif">Deterministic local match</text>
+            <text x="310" y="174" fill="#7A6A6A" font-size="12" font-family="Inter, sans-serif">Instant answer, no model call</text>
+          </g>
+          <g data-layer="3">
+            <rect class="dpoe-node-card" x="550" y="52" width="240" height="148" rx="14" />
+            <text x="570" y="82" fill="#6B1A2A" font-size="13" font-weight="700" font-family="Inter, sans-serif">TIER 3</text>
+            <text x="570" y="116" fill="#1A1010" font-size="17" font-weight="700" font-family="Inter, sans-serif">Candidate match</text>
+            <text x="570" y="142" fill="#4A3A3A" font-size="14" font-family="Inter, sans-serif">Staged, reviewed knowledge</text>
+            <text x="570" y="174" fill="#7A6A6A" font-size="12" font-family="Inter, sans-serif">Unmatched queries continue</text>
+          </g>
+          <g data-layer="4">
+            <rect class="dpoe-node-card" x="810" y="52" width="260" height="148" rx="14" />
+            <text x="830" y="82" fill="#6B1A2A" font-size="13" font-weight="700" font-family="Inter, sans-serif">TIER 4</text>
+            <text x="830" y="116" fill="#1A1010" font-size="17" font-weight="700" font-family="Inter, sans-serif">Gemini fallback</text>
+            <text x="830" y="142" fill="#4A3A3A" font-size="14" font-family="Inter, sans-serif">Novel-query synthesis</text>
+            <text x="830" y="174" fill="#7A6A6A" font-size="12" font-family="Inter, sans-serif">HITL review before promotion</text>
+          </g>
+        </svg>`;
+    }
+
+    const DPOE_SIMULATION_SCENARIOS = {
+      1: {
+        layers: ['1', '2'],
+        message: 'FAQ cache hit: page context and safety checks run first, then the verified local answer returns without a model call.'
+      },
+      2: {
+        layers: ['1'],
+        message: 'Guardrail intercept: the impersonation request is blocked before it reaches retrieval or an external model.'
+      },
+      3: {
+        layers: ['1', '2', '3', '4'],
+        message: 'Novel query: local sources are checked first, then Gemini drafts a response for human review before promotion.'
+      }
+    };
+    let activeDPOEScenario = null;
+
+    function renderDPOESimulation(scenarioId, isPreview) {
+      const section = document.getElementById('researchArchitectureSection');
+      if (!section) return;
+
+      const scenario = scenarioId === null ? null : DPOE_SIMULATION_SCENARIOS[scenarioId];
+      if (scenarioId !== null && !scenario) {
+        throw new RangeError(`Unknown DPOE simulation scenario: ${scenarioId}`);
+      }
+
+      section.querySelectorAll('.arch-sim-scenario-btn').forEach(button => {
+        const selected = !isPreview && Number(button.dataset.scenario) === activeDPOEScenario;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+
+      section.querySelectorAll('#dpoeArchitectureSvg [data-layer]').forEach(layer => {
+        layer.classList.toggle('is-active', Boolean(scenario && scenario.layers.includes(layer.dataset.layer)));
+      });
+
+      const status = section.querySelector('#dpoeSimulationStatus');
+      if (status) {
+        status.textContent = scenario
+          ? scenario.message
+          : 'Select a route above to highlight how a query moves through DPOE.';
+      }
+    }
+
+    window.runDPOESimulation = scenarioId => {
+      if (!DPOE_SIMULATION_SCENARIOS[scenarioId]) {
+        throw new RangeError(`Unknown DPOE simulation scenario: ${scenarioId}`);
+      }
+      activeDPOEScenario = Number(scenarioId);
+      renderDPOESimulation(activeDPOEScenario, false);
+    };
+
+    window.previewDPOEQuestion = scenarioId => {
+      if (scenarioId === 0) {
+        renderDPOESimulation(activeDPOEScenario, false);
+        return;
+      }
+      renderDPOESimulation(Number(scenarioId), true);
+    };
+
+    window.resetDPOESimulation = () => {
+      activeDPOEScenario = null;
+      renderDPOESimulation(null, false);
+    };
 
     function openPDF(id, title, driveId, evt) {
       const eventObj = evt || window.event;
@@ -12883,6 +13004,27 @@ By prioritizing local caching and page-level data before reaching out to cloud m
       const toggle = document.getElementById('navMobileToggle');
       const sheet = document.getElementById('navMobileSheet');
       const overlay = document.getElementById('navMobileOverlay');
+      const siteHeader = document.getElementById('siteHeader');
+      const hero = document.getElementById('hero');
+
+      let dockTicking = false;
+      function updateScrollDock() {
+        if (dockTicking) return;
+        dockTicking = true;
+        window.requestAnimationFrame(() => {
+          const isDocked = window.scrollY > 48;
+          if (siteHeader) {
+            siteHeader.classList.toggle('is-docked', isDocked);
+            siteHeader.classList.toggle('is-scrolled', isDocked);
+          }
+          if (hero) hero.classList.toggle('hero-docked', isDocked);
+          dockTicking = false;
+        });
+      }
+
+      window.addEventListener('scroll', updateScrollDock, { passive: true });
+      window.addEventListener('resize', updateScrollDock);
+      updateScrollDock();
 
       function openMobileNav() {
         sheet.classList.add('open');
